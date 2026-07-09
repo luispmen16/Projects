@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EDPR vs Finerge — Competitive &amp; Financial Analysis</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1" integrity="sha384-jb8JQMbMoBUzgWatfe6COACi2ljcDdZQ2OxczGA3bGNeWe+6DChMTBJemed7ZnvJ" crossorigin="anonymous"></script>
+<style>
+:root{
+  --bg-primary:#f4f6f8;
+  --bg-card:#ffffff;
+  --bg-header:#0d2b3e;
+  --text-primary:#1c2b33;
+  --text-secondary:#66757f;
+  --text-on-dark:#eef4f7;
+  --c-wind:#1f6f8b;
+  --c-solar:#e8a33d;
+  --c-offshore:#0d3b66;
+  --c-bess:#5fa777;
+  --c-edpr:#1f6f8b;
+  --c-finerge:#c1542c;
+  --positive:#2e8b57;
+  --negative:#c0392b;
+  --neutral:#6c757d;
+  --gap:16px;
+  --radius:10px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg-primary);color:var(--text-primary);line-height:1.5;font-size:16px;}
+.dashboard-container{max-width:1500px;margin:0 auto;padding:var(--gap);}
+.dashboard-header{background:linear-gradient(135deg,#0d2b3e 0%,#154a63 100%);color:var(--text-on-dark);padding:24px 28px;border-radius:var(--radius);margin-bottom:var(--gap);}
+.dashboard-header h1{font-size:24px;font-weight:700;margin-bottom:4px;}
+.dashboard-header p{font-size:15px;color:#b9cdd8;max-width:900px;}
+.nav-tabs{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap;}
+.nav-tabs button{background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.18);color:var(--text-on-dark);padding:7px 14px;border-radius:20px;font-size:14.5px;cursor:pointer;transition:background .15s;}
+.nav-tabs button:hover{background:rgba(255,255,255,0.2);}
+.nav-tabs button.active{background:#e8a33d;color:#26210f;border-color:#e8a33d;font-weight:600;}
+
+section.view{display:none;}
+section.view.active{display:block;}
+
+.section-title{font-size:17px;font-weight:700;margin:26px 0 12px;color:var(--text-primary);display:flex;align-items:center;gap:8px;}
+.section-title .tag{background:#dbe9ee;color:#0d2b3e;font-size:12.5px;padding:2px 8px;border-radius:10px;font-weight:600;letter-spacing:.3px;}
+.section-sub{font-size:14.5px;color:var(--text-secondary);margin:-8px 0 14px;}
+
+.kpi-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:var(--gap);margin-bottom:var(--gap);}
+.kpi-card{background:var(--bg-card);border-radius:var(--radius);padding:18px 20px;box-shadow:0 1px 3px rgba(0,0,0,0.07);border-left:4px solid var(--c-edpr);}
+.kpi-card.alt{border-left-color:var(--c-finerge);}
+.kpi-label{font-size:13.5px;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;font-weight:600;}
+.kpi-value{font-size:27px;font-weight:700;color:var(--text-primary);margin-bottom:4px;}
+.kpi-change{font-size:14px;font-weight:600;}
+.kpi-change.positive{color:var(--positive);}
+.kpi-change.negative{color:var(--negative);}
+.kpi-change.neutral{color:var(--text-secondary);}
+
+.chart-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(430px,1fr));gap:var(--gap);margin-bottom:var(--gap);}
+.chart-row.two{grid-template-columns:2fr 1fr;}
+.chart-row.three{grid-template-columns:1fr 1fr 1fr;}
+.chart-container{background:var(--bg-card);border-radius:var(--radius);padding:18px 20px;box-shadow:0 1px 3px rgba(0,0,0,0.07);}
+.chart-container h3{font-size:15.5px;font-weight:700;margin-bottom:2px;}
+.chart-container .note{font-size:13px;color:var(--text-secondary);margin-bottom:12px;}
+.chart-container canvas{max-height:300px;}
+.chart-container.tall canvas{max-height:360px;}
+
+.compare-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:var(--gap);margin-bottom:var(--gap);}
+.compare-card{background:var(--bg-card);border-radius:var(--radius);padding:18px 20px;box-shadow:0 1px 3px rgba(0,0,0,0.07);}
+.compare-card h4{font-size:14.5px;text-transform:uppercase;letter-spacing:.4px;color:var(--text-secondary);margin-bottom:12px;font-weight:700;}
+.compare-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #eef1f3;font-size:15px;gap:12px;}
+.compare-row:last-child{border-bottom:none;}
+.compare-row .metric{color:var(--text-secondary);}
+.compare-row .vals{display:flex;gap:14px;font-weight:700;text-align:right;}
+.pill{padding:2px 9px;border-radius:12px;font-size:13.5px;font-weight:700;}
+.pill.edpr{background:#e2eef2;color:var(--c-edpr);}
+.pill.finerge{background:#f6e2d8;color:var(--c-finerge);}
+
+.strategy-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:var(--gap);margin-bottom:var(--gap);}
+.strategy-card{background:var(--bg-card);border-radius:var(--radius);padding:18px 20px;box-shadow:0 1px 3px rgba(0,0,0,0.07);border-top:3px solid var(--c-solar);}
+.strategy-card h4{font-size:15px;font-weight:700;margin-bottom:8px;}
+.strategy-card p{font-size:14.5px;color:var(--text-secondary);margin-bottom:6px;}
+.strategy-card .big{font-size:24px;font-weight:700;color:var(--text-primary);margin-bottom:2px;}
+
+.narrative-card{background:var(--bg-card);border-radius:var(--radius);padding:20px 24px;box-shadow:0 1px 3px rgba(0,0,0,0.07);margin-bottom:var(--gap);font-size:15px;color:var(--text-primary);}
+.narrative-card p{margin-bottom:10px;}
+.narrative-card ul{margin:8px 0 8px 18px;}
+.narrative-card li{margin-bottom:6px;color:var(--text-secondary);}
+.narrative-card b{color:var(--text-primary);}
+
+.table-section{background:var(--bg-card);border-radius:var(--radius);padding:18px 20px;box-shadow:0 1px 3px rgba(0,0,0,0.07);overflow-x:auto;margin-bottom:var(--gap);}
+.data-table{width:100%;border-collapse:collapse;font-size:14.5px;min-width:900px;}
+.data-table thead th{text-align:right;padding:8px 10px;border-bottom:2px solid #dee2e6;color:var(--text-secondary);font-weight:700;font-size:13px;text-transform:uppercase;white-space:nowrap;cursor:pointer;user-select:none;}
+.data-table thead th:first-child{text-align:left;}
+.data-table thead th:hover{color:var(--text-primary);background:#f8f9fa;}
+.data-table tbody td{padding:7px 10px;border-bottom:1px solid #f0f0f0;text-align:right;white-space:nowrap;}
+.data-table tbody td:first-child{text-align:left;font-weight:600;color:var(--text-primary);}
+.data-table tbody tr:hover{background:#f8f9fa;}
+.data-table tbody tr.section-row td{background:#eef4f7;font-weight:700;color:var(--c-edpr);}
+
+.footnote{font-size:13px;color:var(--text-secondary);background:var(--bg-card);border-radius:var(--radius);padding:14px 20px;box-shadow:0 1px 3px rgba(0,0,0,0.07);margin-bottom:24px;}
+.footnote b{color:var(--text-primary);}
+
+@media (max-width:900px){
+  .chart-row.two, .chart-row.three{grid-template-columns:1fr;}
+}
+@media print{
+  body{background:white;}
+  .nav-tabs{display:none;}
+  section.view{display:block !important;}
+}
+</style>
+</head>
+<body>
+<div class="dashboard-container">
+
+  <header class="dashboard-header">
+    <h1>EDPR (EDP Renováveis) — Competitive &amp; Financial Analysis</h1>
+    <p>Benchmarked against Finerge (Igneo / BNPP AM Alts-owned Portuguese IPP: ~€1.9bn net debt, 2.3 GW installed, growth now mainly organic in wind, solar &amp; battery). Data compiled from EDPR Annual Reports 2019–2025, FY25 results transcript, Investor Presentation (Mar-26), and a standardized financial statements dataset (2016–2025).</p>
+    <div class="nav-tabs">
+      <button data-view="overview" class="active">Overview</button>
+      <button data-view="pnl">P&amp;L</button>
+      <button data-view="balance">Balance Sheet &amp; Cash</button>
+      <button data-view="operations">Capacity &amp; Operations</button>
+      <button data-view="strategy">Strategy 2026-28</button>
+      <button data-view="comparison">EDPR vs Finerge</button>
+      <button data-view="deepdive">Deep Dive: Margin, Multiple &amp; Debt</button>
+      <button data-view="strategic">Strategic Conclusions</button>
+      <button data-view="data">Full Data Table</button>
+    </div>
+  </header>
+
+  <!-- OVERVIEW -->
+  <section class="view active" id="view-overview">
+    <div class="kpi-row">
+      <div class="kpi-card">
+        <div class="kpi-label">Installed Capacity (2025)</div>
+        <div class="kpi-value">20.4 GW</div>
+        <div class="kpi-change positive">+79% vs 2019 (~10.2% CAGR)</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Recurring EBITDA (2025, APM)</div>
+        <div class="kpi-value">€1,974m</div>
+        <div class="kpi-change positive">+17% YoY</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Net Debt (2025)</div>
+        <div class="kpi-value">€8,109m</div>
+        <div class="kpi-change positive">4.1x Rec. EBITDA (vs 4.9x 2024)</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Generation (2025)</div>
+        <div class="kpi-value">40.6 TWh</div>
+        <div class="kpi-change positive">+11% YoY</div>
+      </div>
+      <div class="kpi-card alt">
+        <div class="kpi-label">Finerge — Capacity</div>
+        <div class="kpi-value">2.3 GW</div>
+        <div class="kpi-change neutral">~11% of EDPR's scale</div>
+      </div>
+      <div class="kpi-card alt">
+        <div class="kpi-label">Finerge — Net Debt</div>
+        <div class="kpi-value">€1.9bn</div>
+        <div class="kpi-change neutral">€826m debt / GW vs EDPR €397m / GW</div>
+      </div>
+    </div>
+
+    <div class="narrative-card">
+      <p><b>Headline read:</b> EDPR is roughly 9x Finerge's installed capacity and 4.3x its net debt — but carries almost <b>half the debt intensity per GW</b> (€397m/GW vs €826m/GW for Finerge, on a comparable net-debt-to-capacity basis). EDPR's growth engine since 2019 has shifted from pure build-out to a <b>capital recycling model</b>: ~€7.5bn of gross investment planned for 2026-28 will add only ~2 GW of net capacity (17→20→~22 GW, 2023-2025-2028E) because ~8 GW is being rotated/disposed over the same period. Finerge, by contrast, is described as growing "mainly organically" — a structurally different, less recycling-dependent model worth stress-testing against EDPR's asset-rotation dependency.</p>
+      <p><b>Financial story since 2019:</b> Revenue grew from €1.64bn (2019) to €2.27bn (2025, +38%), but reported (IFRS) EBITDA margin compressed from ~70% (2019) to ~52% (2025) as the portfolio diversified into lower-margin, more merchant-exposed segments and costs (SG&amp;A, opex) grew faster than revenue. 2023 was a loss-making year for EDPR at the net income line (-€556m) driven by non-recurring impairments (~€0.6bn Colombia, ~€0.1bn Ocean Winds offshore). Net debt more than doubled from €3.7bn (2019) to €8.3bn (2023) before stabilizing around €8.1-8.2bn in 2024-25, alongside heavy negative levered free cash flow throughout the growth phase (capex consistently exceeding operating cash flow since 2020).</p>
+      <p><b>Note on EBITDA definitions:</b> EDPR reports two very different EBITDA bases — <b>IFRS/reported consolidated EBITDA</b> (€890m in 2024, €1,187m in 2025 per standardized financials) and a company-defined <b>"Recurring EBITDA" APM</b> that pro-rates equity-method joint ventures (Ocean Winds, US tax-equity partnerships) and strips non-recurring items (€1,684m in 2024, €1,974m in 2025). The gap is material (~2x in 2024) and matters for any leverage comparison — see the Deep Dive tab for a full dissection.</p>
+    </div>
+
+    <div class="chart-row two">
+      <div class="chart-container tall">
+        <h3>Revenue, EBITDA &amp; Net Income (2016-2025)</h3>
+        <div class="note">IFRS consolidated basis, €m — standardized financial statements dataset</div>
+        <canvas id="chart-overview-pnl"></canvas>
+      </div>
+      <div class="chart-container tall">
+        <h3>Installed Capacity by Region, 2025</h3>
+        <div class="note">EBITDA + Net Equity basis, 20.4 GW total</div>
+        <canvas id="chart-overview-region"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <!-- P&L -->
+  <section class="view" id="view-pnl">
+    <div class="section-title">Income Statement <span class="tag">2016 – 2025</span></div>
+    <div class="section-sub">IFRS consolidated basis (standardized financial statements dataset). All figures €m unless noted.</div>
+    <div class="chart-row two">
+      <div class="chart-container tall">
+        <h3>Revenue &amp; Profitability Trend</h3>
+        <canvas id="chart-pnl-main"></canvas>
+      </div>
+      <div class="chart-container tall">
+        <h3>Margins (%)</h3>
+        <div class="note">Gross / EBITDA / EBIT / Net Income margin</div>
+        <canvas id="chart-pnl-margins"></canvas>
+      </div>
+    </div>
+    <div class="chart-row three">
+      <div class="chart-container">
+        <h3>Cost Structure vs Revenue</h3>
+        <div class="note">COGS, SG&amp;A, D&amp;A as % of revenue</div>
+        <canvas id="chart-pnl-cost"></canvas>
+      </div>
+      <div class="chart-container">
+        <h3>Net Interest Expense &amp; Effective Tax Rate</h3>
+        <canvas id="chart-pnl-interest"></canvas>
+      </div>
+      <div class="chart-container">
+        <h3>EPS (Basic, Reported)</h3>
+        <div class="note">€ per share</div>
+        <canvas id="chart-pnl-eps"></canvas>
+      </div>
+    </div>
+    <div class="narrative-card">
+      <p><b>What happened since 2019:</b> revenue rose steadily (€1.64bn → €2.27bn, +38%) but profitability quality deteriorated. EBITDA margin fell from ~70% (2019) to a low of ~44% (2024) before recovering to ~52% (2025) as electricity sales normalized and Adj. Core Opex/MW fell -12% YoY. EBIT margin collapsed even more sharply (36%→4%→13%) reflecting a rapidly growing depreciation base (D&amp;A roughly doubled from €561m in 2019 to €883m in 2025 as capacity nearly doubled) and repeated impairments. 2023 net income was negative (-€556m, margin -28%) on the Colombia and offshore impairments; 2025 recovered to €216m (margin +9.5%) but remains well below the €475-655m range seen in 2019-2021.</p>
+    </div>
+  </section>
+
+  <!-- BALANCE SHEET & CASH -->
+  <section class="view" id="view-balance">
+    <div class="section-title">Balance Sheet, Leverage &amp; Cash Generation <span class="tag">2016 – 2025</span></div>
+    <div class="section-sub">IFRS consolidated basis unless labeled "Recurring / APM".</div>
+    <div class="chart-row two">
+      <div class="chart-container tall">
+        <h3>Total Assets, Equity &amp; Debt</h3>
+        <canvas id="chart-bs-main"></canvas>
+      </div>
+      <div class="chart-container tall">
+        <h3>Net Debt &amp; Leverage — Two Bases Compared</h3>
+        <div class="note">IFRS Net Debt / IFRS EBITDA vs company Net Debt / Recurring EBITDA (APM, where disclosed)</div>
+        <canvas id="chart-bs-leverage"></canvas>
+      </div>
+    </div>
+    <div class="chart-row two">
+      <div class="chart-container tall">
+        <h3>Cash Generation: CFO vs Capex vs Levered FCF</h3>
+        <canvas id="chart-cf-main"></canvas>
+      </div>
+      <div class="chart-container tall">
+        <h3>Returns &amp; Efficiency</h3>
+        <div class="note">ROE, ROIC, Asset Turnover</div>
+        <canvas id="chart-returns"></canvas>
+      </div>
+    </div>
+    <div class="chart-row three">
+      <div class="chart-container">
+        <h3>Dividends Paid &amp; Payout Ratio</h3>
+        <canvas id="chart-dividends"></canvas>
+      </div>
+      <div class="chart-container">
+        <h3>Market Cap &amp; EV/EBITDA</h3>
+        <canvas id="chart-valuation"></canvas>
+      </div>
+      <div class="chart-container">
+        <h3>EV/EBITDA — EDPR vs Peers (2025)</h3>
+        <canvas id="chart-peers"></canvas>
+      </div>
+    </div>
+    <div class="narrative-card">
+      <p><b>Balance sheet since 2019:</b> total assets nearly doubled (€17.7bn → €30.4bn) driven by the capacity build-out; net debt more than doubled (€3.7bn → €8.3bn peak in 2023, €8.1bn in 2025) as capex consistently outran operating cash flow — levered FCF was negative every year from 2019 to 2025, deepening to -€3.5bn in 2023 at the peak of the investment cycle (capex €4.18bn vs CFO €0.67bn that year). Working capital has been structurally negative and worsening (-€0.88bn 2019 → -€1.9bn 2021 → -€1.13bn 2025), consistent with heavy use of institutional tax-equity partnerships and deferred grant/subsidy accounting typical of US wind assets. ROE has been volatile and generally low-single-digit to mid-single-digit (peaking ~6.4% in 2020-21), turning negative in 2023 (-4.6%) on the impairment-driven loss. EDPR's own leverage target (Net Debt/Recurring EBITDA) is guided to ~4.2x in 2025 improving toward a lower level by 2028 as the €7.5bn 2026-28 investment plan is largely self-funded through asset rotation and disposal proceeds (~€5.5bn) rather than fresh net debt.</p>
+    </div>
+  </section>
+
+  <!-- OPERATIONS -->
+  <section class="view" id="view-operations">
+    <div class="section-title">Installed Capacity &amp; Generation <span class="tag">Wind, Solar, BESS — since 2019</span></div>
+    <div class="section-sub">Basis: EBITDA + Net Equity (company-defined, includes proportional equity-method JVs such as Ocean Winds offshore and US tax-equity partnerships).</div>
+    <div class="chart-row two">
+      <div class="chart-container tall">
+        <h3>Installed Capacity Growth (GW)</h3>
+        <div class="note">2019 and 2021 derived from subsidiary + equity-method MW disclosures in Annual Report notes; other years from company KPI pages / investor presentation</div>
+        <canvas id="chart-capacity-growth"></canvas>
+      </div>
+      <div class="chart-container tall">
+        <h3>2025 Capacity Mix by Technology</h3>
+        <div class="note">Wind Onshore 64% · Solar PV (utility+DG) 29% · Wind Offshore 4% · BESS 3%</div>
+        <canvas id="chart-tech-mix"></canvas>
+      </div>
+    </div>
+    <div class="chart-row three">
+      <div class="chart-container">
+        <h3>Capacity by Geography, 2025</h3>
+        <div class="note">North America 53% (10.8 GW) · Europe 32% (6.6 GW) · South America 9% (1.8 GW) · APAC 6% (1.2 GW)</div>
+        <canvas id="chart-geo-capacity"></canvas>
+      </div>
+      <div class="chart-container">
+        <h3>Europe — Capacity by Country (EBITDA weight), 2025</h3>
+        <div class="note">Spain 35% · Portugal 28% · Rest of Europe 37% (of 6.6 GW)</div>
+        <canvas id="chart-europe-country"></canvas>
+      </div>
+      <div class="chart-container">
+        <h3>Generation (TWh)</h3>
+        <div class="note">Only years with disclosed company figures</div>
+        <canvas id="chart-generation"></canvas>
+      </div>
+    </div>
+    <div class="chart-row two">
+      <div class="chart-container tall">
+        <h3>Generation by Region, 2024 vs 2025 (TWh)</h3>
+        <canvas id="chart-gen-region"></canvas>
+      </div>
+      <div class="chart-container tall">
+        <h3>Average Selling Price by Region (€/MWh equiv., 2025)</h3>
+        <div class="note">North America $47.4/MWh · Europe €80.1/MWh · Blended €53.0/MWh (-10% YoY on price normalization)</div>
+        <canvas id="chart-price-region"></canvas>
+      </div>
+    </div>
+    <div class="narrative-card">
+      <p><b>How much wind, and where (2025):</b> of 20.4 GW total, <b>~68% is wind</b> (64% onshore + 4% offshore) and <b>~29% is solar</b> (utility-scale + distributed generation), with BESS still a small but fast-growing ~3%. Geographically, North America is now the core (53% / ~10.8 GW, of which 92% is the US — a market EDPR has operated in since 2007, with ~9 years average fleet age), Europe holds 32% (~6.6 GW, weighted toward Spain 35% and Portugal 28% of EBITDA), South America 9% (~1.8 GW, mostly Brazil, plus Colombia where 2024 losses/provisions were booked), and APAC 6% (~1.2 GW, focused on Australia, Japan, Singapore). Offshore wind (Ocean Winds JV) is being scaled toward ~3 GW gross capacity in operation by 2026 without proportional net debt exposure, via the partnership structure.</p>
+      <p><b>Growth since 2019:</b> capacity expanded from an estimated ~11.4 GW (2019) to 20.4 GW (2025), i.e. +79% / ~10% CAGR. Growth was front-loaded into North America and, more recently, into solar/BESS as EDPR pivoted its incremental capex mix (2025 additions: 48% solar, 34% wind, 17% BESS) away from a historically wind-onshore-dominated build. Generation grew even faster in recent years (+11% in 2025 to 40.6 TWh) as new capacity ramped and 2024's weak wind resource year normalized.</p>
+    </div>
+  </section>
+
+  <!-- STRATEGY -->
+  <section class="view" id="view-strategy">
+    <div class="section-title">Strategy &amp; Outlook <span class="tag">2026-28 Business Plan</span></div>
+    <div class="section-sub">Source: EDPR Investor Presentation, March 2026</div>
+    <div class="strategy-grid">
+      <div class="strategy-card">
+        <h4>Gross Investment 2026-28</h4>
+        <div class="big">~€7.5bn</div>
+        <p>~60% North America · ~20% Europe · ~10% South America · ~10% APAC/Offshore &amp; Other. ~95% in A-rated markets.</p>
+      </div>
+      <div class="strategy-card">
+        <h4>Net Capacity Additions 2026-28</h4>
+        <div class="big">~5 GW</div>
+        <p>~1.5 GW/yr through 2027, &gt;1.5 GW in 2028. 2026 fully secured; ~65% of 2027 already secured. Net installed capacity path: 17 GW (2023) → 20 GW (2025) → ~22 GW (2028E) — modest net growth despite large gross investment, because ~8 GW is being rotated/disposed over the same period.</p>
+      </div>
+      <div class="strategy-card">
+        <h4>Asset Rotation &amp; Disposals 2026-28</h4>
+        <div class="big">~€5.5bn</div>
+        <p>~€4.5bn Asset Rotation + ~€1.0bn Disposals proceeds, funding the bulk of net investment (~€3.0bn net capex). 10-year track record: ~30 transactions, ~€12bn cumulative proceeds, ~€2.5bn cumulative gains.</p>
+      </div>
+      <div class="strategy-card">
+        <h4>Net Debt Trajectory</h4>
+        <div class="big">€8.1bn → ~€6.5bn</div>
+        <p>-€1.6bn reduction by 2028, funded by gross investment (~€7.5bn) offset by AR/disposal/tax-equity proceeds (~€5.5bn) and organic cash flow, targeting Net Debt/Rec. EBITDA below the 2025 4.1x.</p>
+      </div>
+      <div class="strategy-card">
+        <h4>Recurring EBITDA Target</h4>
+        <div class="big">€2.0bn → ~€2.2bn</div>
+        <p>North America weight rising toward ~68% of regional EBITDA (~64% for US alone) by 2028. Recurring Net Profit targeted to roughly double, €0.3bn (2025) → ~€0.6bn (2028).</p>
+      </div>
+      <div class="strategy-card">
+        <h4>Returns &amp; Efficiency</h4>
+        <div class="big">13-15% / 12-13%</div>
+        <p>Target equity IRR: US 13-15%, Europe 12-13% (both +200-300bps vs 2023-25 vintage). Core Opex/avg. MW targeted at ~€43k by 2028 (-20% vs 2022). Dividend: stable scrip program, ~30-50% payout through 2026-28.</p>
+      </div>
+    </div>
+    <div class="chart-row two">
+      <div class="chart-container tall">
+        <h3>Gross Investment 2026-28 by Region</h3>
+        <canvas id="chart-strategy-region"></canvas>
+      </div>
+      <div class="chart-container tall">
+        <h3>Net Debt Bridge to 2028 (€bn)</h3>
+        <canvas id="chart-strategy-bridge"></canvas>
+      </div>
+    </div>
+    <div class="narrative-card">
+      <p><b>Strategic pivot to watch:</b> EDPR is explicitly moving from a "build and hold" model to a "build, recycle, and redeploy" model — capital-light growth funded by rotating mature/de-risked assets (mostly to industrial and financial buyers) rather than by adding net debt. This lowers balance-sheet risk but makes reported growth numbers (gross additions) less informative than net capacity and net debt trends. It also means a growing share of EDPR's asset base doesn't stay on its own balance sheet long-term — relevant when comparing "capacity under management" style metrics against a purely organic grower like Finerge, where reported GW should more directly convert into long-term owned cash flows.</p>
+      <p><b>Market backdrop cited by EDPR:</b> US data-center-driven demand growth (+2-3%/yr) and a &gt;20 GW mid/advanced-stage US pipeline (~6 GW safe-harbored for 2025-30 CODs) are the main growth lever, alongside ~2 GW of "powered land" optionality for data centers. In Europe, the growth markets are Italy, France, Poland, Germany and Spain via CfD auctions and repowering, with &gt;14 GW of pipeline in core markets.</p>
+    </div>
+  </section>
+
+  <!-- COMPARISON -->
+  <section class="view" id="view-comparison">
+    <div class="section-title">EDPR vs Finerge <span class="tag">Head-to-head</span></div>
+    <div class="section-sub">Finerge figures per your brief: ~€1.9bn net debt, 2.3 GW installed, growth now mainly organic (wind, solar, battery). EDPR figures as reported for FY2025.</div>
+    <div class="compare-grid">
+      <div class="compare-card">
+        <h4>Scale</h4>
+        <div class="compare-row"><span class="metric">Installed capacity</span><span class="vals"><span class="pill edpr">EDPR 20.4 GW</span><span class="pill finerge">Finerge 2.3 GW</span></span></div>
+        <div class="compare-row"><span class="metric">Scale multiple</span><span class="vals">~8.9x</span></div>
+        <div class="compare-row"><span class="metric">Generation</span><span class="vals"><span class="pill edpr">40.6 TWh</span><span class="pill finerge">4.9 TWh</span></span></div>
+        <div class="compare-row"><span class="metric">Geographic footprint</span><span class="vals">EDPR: 4 continents / 22 US states + EU core; Finerge: Portugal-centric</span></div>
+      </div>
+      <div class="compare-card">
+        <h4>Leverage</h4>
+        <div class="compare-row"><span class="metric">Net debt</span><span class="vals"><span class="pill edpr">€8.1bn</span><span class="pill finerge">€1.9bn</span></span></div>
+        <div class="compare-row"><span class="metric">Net debt / GW</span><span class="vals"><span class="pill edpr">€397m</span><span class="pill finerge">€826m</span></span></div>
+        <div class="compare-row"><span class="metric">Net Debt / EBITDA</span><span class="vals"><span class="pill edpr">4.1x (Rec.)</span><span class="pill finerge">~5.0x (implied)</span></span></div>
+        <div class="compare-row"><span class="metric">Reported vs Recurring EBITDA gap (EDPR)</span><span class="vals">~2x (2024)</span></div>
+      </div>
+      <div class="compare-card">
+        <h4>Growth Model</h4>
+        <div class="compare-row"><span class="metric">Primary growth engine</span><span class="vals">EDPR: gross build + asset rotation recycling; Finerge: organic build-out</span></div>
+        <div class="compare-row"><span class="metric">2026-28 net capacity growth</span><span class="vals">EDPR: 20→~22 GW (+10%)</span></div>
+        <div class="compare-row"><span class="metric">Technology focus of new builds</span><span class="vals">Both: wind + solar + BESS</span></div>
+        <div class="compare-row"><span class="metric">Capital recycling dependency</span><span class="vals">EDPR: ~€5.5bn of 2026-28 funding from rotation/disposals; Finerge: not disclosed, organic implies lower reliance</span></div>
+      </div>
+      <div class="compare-card">
+        <h4>Ownership, Margin &amp; Structure</h4>
+        <div class="compare-row"><span class="metric">Ownership</span><span class="vals">EDPR: listed subsidiary of EDP Group; Finerge: PE-owned (Igneo / BNPP AM Alts)</span></div>
+        <div class="compare-row"><span class="metric">EBITDA margin (approx.)</span><span class="vals"><span class="pill edpr">~52-65%</span><span class="pill finerge">~85%</span></span></div>
+        <div class="compare-row"><span class="metric">Debt structure</span><span class="vals">EDPR: corporate bonds/hybrids; Finerge: Luxembourg holdco + per-project SPVs</span></div>
+        <div class="compare-row"><span class="metric">2025 EV/EBITDA (public comp)</span><span class="vals">EDPR ~20.0x reported / ~10.5x on Recurring EBITDA</span></div>
+      </div>
+    </div>
+    <div class="narrative-card">
+      <p><b>What this means for a Finerge lens:</b> Finerge's leverage per unit of capacity (€826m/GW) is roughly double EDPR's (€397m/GW), and its implied Net Debt/EBITDA (~5.0x from your figures) is modestly above EDPR's own 4.1x recurring-basis target. Part of that gap is structural — EDPR's "EBITDA+Net Equity" capacity metric already nets down equity-method JV capacity to EDPR's attributable share, while its consolidated net debt is on a 100% basis for controlled subsidiaries only; a fully like-for-like comparison would need Finerge's capacity and debt measured on the same consolidation basis. Directionally, it's a legitimate question to raise with management: is Finerge's higher debt/GW a function of (i) a younger, more construction-heavy portfolio (higher committed but not-yet-cash-generative capex), (ii) different project-finance leverage norms in Portuguese/Iberian wind vs EDPR's blended global portfolio, or (iii) less use of tax-equity/JV partnership structures that let EDPR keep some capacity off full-consolidation debt. See the Deep Dive tab for the full margin, multiple and debt-structure dissection.</p>
+    </div>
+  </section>
+
+  <!-- DEEP DIVE -->
+  <section class="view" id="view-deepdive">
+    <div class="section-title">Why EBITDA Margin Fell 70% &rarr; 52% <span class="tag">reported vs core vs one-offs</span></div>
+    <div class="section-sub">Reported (IFRS) EBITDA = EBIT + D&amp;A, so it fully absorbs impairments and other one-off items — it is NOT the same as EDPR's own "Recurring EBITDA" APM.</div>
+    <div class="chart-row two">
+      <div class="chart-container tall">
+        <h3>Margin Bridge: Reported vs Core (ex one-offs)</h3>
+        <div class="note">Core margin = (Gross Profit − SG&amp;A) / Revenue, i.e. EBITDA margin before the "Other Inc/(Exp)" line that carries impairments &amp; asset-rotation swings</div>
+        <canvas id="chart-margin-bridge"></canvas>
+      </div>
+      <div class="chart-container tall">
+        <h3>SG&amp;A and COGS as % of Revenue</h3>
+        <div class="note">The genuine structural drag: overhead scaling with geographic/technology complexity</div>
+        <canvas id="chart-cost-drag"></canvas>
+      </div>
+    </div>
+    <div class="narrative-card">
+      <p><b>Two effects are stacked on top of each other.</b> (1) A real, structural decline of about 8 points: core margin (Gross Profit − SG&amp;A, i.e. before impairments) fell from ~73% (2019) to ~65% (2025), as SG&amp;A/Revenue rose from 9.3% to 14.9% (more countries, more technologies, offshore JV oversight, APAC entry) and COGS/Revenue rose from 17.5% to 20.0%, while legacy premium-tariff European wind (Spain, Portugal, Romania) became a smaller share of a portfolio increasingly weighted to US wind/solar and merchant-exposed pricing. (2) A much larger non-recurring overlay: the "Other Inc/(Exp)" line swung from -€262m (2019) to -€1,497m (2024) — mainly the ~€0.6bn Colombia impairment, ~€0.1bn Ocean Winds offshore impairment, and other write-downs/provisions (e.g. €26m Vietnam) — and because reported EBITDA = EBIT + D&amp;A, none of that is stripped out. That's why reported EBITDA margin cratered to 44% in 2024 while EDPR's own Recurring EBITDA (which does strip these out and pro-rates JV EBITDA) actually grew +23% underlying that same year. In short: roughly 40% of the margin decline is structural/mix, 60% is impairment noise that a "clean" measure would not show.</p>
+    </div>
+
+    <div class="section-title">Finerge's 85% Margin — Why, and Can It Last at Scale?</div>
+    <div class="chart-row two">
+      <div class="chart-container tall">
+        <h3>Margin vs Portfolio Complexity (illustrative)</h3>
+        <div class="note">EDPR's own history is the best evidence of what diversification does to margin</div>
+        <canvas id="chart-margin-complexity"></canvas>
+      </div>
+      <div class="chart-container tall">
+        <h3>Implied EBITDA (from your figures)</h3>
+        <div class="note">Finerge: €450m revenue &times; 85% margin</div>
+        <canvas id="chart-finerge-ebitda"></canvas>
+      </div>
+    </div>
+    <div class="narrative-card">
+      <p><b>Why 85% is plausible for Finerge today:</b> a single-country(ish), largely wind-onshore SPV portfolio has close to zero variable cost (no fuel), thin corporate overhead (a handful of holdco staff vs. O&amp;M-outsourced assets), no offshore/APAC JV governance costs, and presumably stable regulated/contracted tariffs with limited merchant exposure. That combination is exactly what EDPR itself had in 2016-2019 in its legacy European fleet (core margin ~73-83% pre-diversification) before it globalized.</p>
+      <p><b>Can Finerge keep it at scale?</b> Not entirely, but it should erode less than EDPR's did, precisely because Finerge's stated growth is organic-only rather than EDPR's multi-continent, multi-JV, asset-rotation-heavy model. The likely drags as Finerge scales: solar carries a lower revenue/MW (though also lower opex/MW — the net margin effect is usually mildly negative, a few points), battery storage revenue models are less mature and initially margin-dilutive until merchant/ancillary-services revenue stacks mature, and every new project/geography added typically requires incremental holdco headcount (finance, legal, O&amp;M oversight) that grows SG&amp;A faster than a single-site SPV would suggest. A reasonable expectation: Finerge migrating from ~85% toward a high-60s/low-70s% margin as it diversifies into solar+BESS and multiple projects — still well above EDPR's blended ~50-65%, because Finerge is not taking on EDPR's added layers of geographic/JV/offshore complexity.</p>
+    </div>
+
+    <div class="section-title">What's Behind EDPR's ~20x EV/EBITDA?</div>
+    <div class="chart-row two">
+      <div class="chart-container tall">
+        <h3>EV / EBITDA — Reported vs Recurring Basis (2025)</h3>
+        <div class="note">Same Enterprise Value (~€20.8bn = €12.65bn market cap + €8.1bn net debt), two different denominators</div>
+        <canvas id="chart-true-multiple"></canvas>
+      </div>
+      <div class="chart-container tall">
+        <h3>EV and Reported EBITDA, Indexed (2016=100)</h3>
+        <div class="note">The multiple mechanically inflates when the denominator (reported EBITDA) falls faster than the numerator (EV)</div>
+        <canvas id="chart-ev-vs-ebitda"></canvas>
+      </div>
+    </div>
+    <div class="narrative-card">
+      <p>EDPR's ~20x headline EV/EBITDA (vs a sector range of roughly 7x-22x) is mostly a <b>denominator effect, not a growth-euphoria premium</b>: enterprise value (market cap + net debt, ~€20.8bn) has been roughly flat-to-down since its 2020-21 peak, but reported EBITDA was hit hard by the 2023-24 impairments discussed above. Divide the same ~€20.8bn EV by EDPR's own Recurring EBITDA (€1,974m, 2025) instead of reported/IFRS EBITDA (€1,187m), and the multiple drops to roughly <b>~10.5x</b> — squarely in line with peers like Iberdrola (13.6x) or CLP (10.0x), and well below RWE (22.4x) or NextEra (20.1x). The remaining, genuine support for a premium multiple: ~70% long-term contracted revenue, a &gt;20 GW US and &gt;14 GW EU pipeline, and implicit EDP Group credit support — but the "20x" figure by itself overstates how richly EDPR is actually being valued.</p>
+    </div>
+
+    <div class="section-title">Price vs Volume — Revenue Growth Decomposition</div>
+    <div class="section-sub">Fully sourced bridge available for 2024&rarr;2025 (FY25 results transcript &amp; investor presentation); earlier years shown via generation (volume) trend, with a revenue/TWh proxy caveated below.</div>
+    <div class="chart-row two">
+      <div class="chart-container tall">
+        <h3>Generation (Volume) vs Avg. Selling Price (Blended)</h3>
+        <div class="note">Bars = generation TWh (left axis) · Line = avg. selling price €/MWh (right axis, disclosed only for 2024-25)</div>
+        <canvas id="chart-price-volume"></canvas>
+      </div>
+      <div class="chart-container tall">
+        <h3>2024&rarr;2025 Electricity Sales Bridge by Region (€m)</h3>
+        <div class="note">Electricity sales +1% YoY (€2,139m&rarr;€2,152m): higher volumes offset lower prices</div>
+        <canvas id="chart-region-bridge"></canvas>
+      </div>
+    </div>
+    <div class="narrative-card">
+      <p><b>2024&rarr;2025, precisely:</b> generation +11% (36.6&rarr;40.6 TWh) more than offset a -10% blended price decline (€58.9&rarr;€53.0/MWh), leaving electricity sales +1% (&euro;2,139m&rarr;&euro;2,152m). By region: North America +&euro;145m (volume +16% to 23.3 TWh AND price +4% to $47.4/MWh — a genuine "and" story); Europe -&euro;137m (volume flat at 11.5 TWh, price -13% to &euro;80.1/MWh, pure price normalization); South America +&euro;6m (volume +22% to 4.2 TWh, price roughly -2% in BRL); APAC broadly stable. Separately, US tax-equity revenue (ITC monetization on new solar) added +&euro;118m, offsetting the gradual phase-out of wind PTCs — this is a volume/policy-linked revenue stream layered on top of pure electricity sales.</p>
+      <p><b>Longer run (2019-2025):</b> generation grew from an estimated ~30.5 TWh (2019, derived from the 2020 AR's disclosed -5% YoY) to 40.6 TWh (2025), i.e. <b>+33% cumulative volume growth</b>, close to but somewhat below the +38% growth in total revenue over the same period. I do not have a clean, company-disclosed avg-selling-price series for 2019-2023 (EDPR discloses current + one prior year each cycle, and the relevant "Key metrics" pages for those years sit deeper in each Annual Report than what I've extracted so far). A rough revenue/generation proxy is fairly flat over the period (~€54-56/MWh), but this proxy blends in growing non-electricity revenue (tax equity monetization, asset rotation gains) so it understates how much pure electricity pricing has actually moved. If you want the precise year-by-year price component back to 2019, I can dig further into each Annual Report's "Business Review" section — flagging this as a data gap rather than guessing further.</p>
+    </div>
+
+    <div class="section-title">Debt Strategy: EDPR (Corporate/IG) vs Finerge (Luxembourg Holdco + SPV Project Finance)</div>
+    <div class="chart-row two">
+      <div class="chart-container tall">
+        <h3>Net Debt / EBITDA — Comparable Bases</h3>
+        <div class="note">Finerge figure implied from your inputs (€450m revenue &times; 85% margin = ~€383m EBITDA; €1.9bn net debt) — not independently verified</div>
+        <canvas id="chart-leverage-compare"></canvas>
+      </div>
+      <div class="compare-card" style="display:flex;flex-direction:column;justify-content:center;">
+        <h4>Structural Differences</h4>
+        <div class="compare-row"><span class="metric">Funding vehicle</span><span class="vals" style="font-size:14px;font-weight:600;">EDPR: listed corporate (bonds/hybrids)<br>Finerge: Luxembourg holdco + per-project SPVs</span></div>
+        <div class="compare-row"><span class="metric">Recourse</span><span class="vals" style="font-size:14px;font-weight:600;">EDPR: mostly group-level<br>Finerge: non-recourse, ring-fenced per SPV</span></div>
+        <div class="compare-row"><span class="metric">Lending logic</span><span class="vals" style="font-size:14px;font-weight:600;">EDPR: credit-rating / corporate multiple<br>Finerge: DSCR-sculpted vs contracted cash flow</span></div>
+        <div class="compare-row"><span class="metric">Why leverage differs</span><span class="vals" style="font-size:14px;font-weight:600;">Holdco (PE-optimized, tax-efficient) layer on top of project debt boosts equity IRR for sponsors</span></div>
+      </div>
+    </div>
+    <div class="narrative-card">
+      <p><b>These are two different financing philosophies, not a "better vs worse" leverage story.</b> EDPR funds itself like a listed investment-grade utility: mostly recourse, group-level corporate debt (bonds, hybrids, RCFs) sized to protect a credit rating and keep Net Debt/Recurring EBITDA around ~4x, supplemented by capital recycling (asset rotation) rather than fresh debt to fund growth — a deleveraging bias reinforced by the 2026-28 plan (€8.1bn &rarr; ~€6.5bn net debt). Finerge, as a PE-sponsored (Igneo / BNPP AM Alts) platform, uses the classic two-layer infrastructure LBO structure: (i) non-recourse, ring-fenced project-finance debt at each wind/solar SPV, sized against that project's own contracted cash flow (PPA/FiT) and amortized (sculpted) over a 15-20 year tenor — lenders here look at DSCR/LLCR and contract quality, not a flat EBITDA multiple, so much higher "Net Debt/EBITDA" is entirely normal and bankable; and (ii) a Luxembourg holding company layer, which exists primarily for tax efficiency (participation exemption, interest deductibility, treaty access) and lets the PE sponsor add incremental leverage (often higher-cost, sometimes bullet/PIK) to lift equity returns — a deliberate financial-engineering layer that corporate issuers like EDPR generally avoid because it would pressure their credit rating.</p>
+      <p><b>Why the margin and leverage stories connect:</b> Finerge's SPV-by-SPV model is exactly what preserves its high margin (each project is a lean, single-purpose entity, not absorbed into a large group SG&amp;A base) — but that same fragmented structure is also why it can sustain higher leverage per project: each SPV's debt is secured narrowly against its own contracted cash flow rather than blended into a diversified corporate credit. The trade-off versus EDPR: less refinancing/rating flexibility and more concentration/counterparty risk (fewer, larger contracts; a single tax jurisdiction for the holdco) in exchange for a leaner cost base and higher project-level debt capacity. As Finerge's brief describes a shift toward organic growth with wind, solar and battery, expect its blended Net Debt/EBITDA to trend down over time as newly built assets mature into full-run-rate EBITDA — the mirror image of the "EBITDA J-curve" that keeps a growing project portfolio's leverage ratio elevated right after each construction phase, independent of any underlying credit weakness.</p>
+    </div>
+  </section>
+
+  <!-- STRATEGIC CONCLUSIONS -->
+  <section class="view" id="view-strategic">
+    <div class="section-title">Business Model: Which Is Actually Better? <span class="tag">a view, not just a comparison</span></div>
+    <div class="section-sub">Synthesis of the analysis above, argued to a conclusion rather than left open-ended.</div>
+    <div class="narrative-card">
+      <p><b>Verdict: Finerge's model is the better investment today; EDPR's is the better platform to run at scale — but EDPR hasn't fully earned that scale yet.</b> Finerge's organic, concentrated, single-technology-heavy approach produces a genuinely better marginal-return profile (~85% EBITDA margin vs EDPR's blended ~52-65%) because it hasn't paid the "diversification tax" EDPR has: the Colombia impairment (~€0.6bn), the Ocean Winds write-down, the Vietnam provision, and a full net-loss year (2023, -€556m). Diversification is supposed to reduce risk; in EDPR's own numbers it has instead produced real, costly execution failures. That's not bad luck — it's the price of operating in markets you understand less well than your core one.</p>
+      <p>EDPR's recycling/diversified model is a legitimate strategy, but it solves a problem Finerge doesn't have: the need to keep growing at a scale where the home market is saturated. EDPR is increasingly an asset developer/manager that trades capacity to fund growth (~€7.5bn of gross 2026-28 investment adding only ~2 GW net, because ~8 GW is rotated) rather than a pure buy-and-hold utility. That's a coherent model if you can consistently generate rotation gains and you need global reach to keep growing — but it's a harder model to run well, and the last five years suggest EDPR is still learning it.</p>
+    </div>
+
+    <div class="section-title">Debt Strategy: Who Actually Benefits</div>
+    <div class="chart-row two">
+      <div class="chart-container tall">
+        <h3>Two Capital Structures, Two Beneficiaries</h3>
+        <div class="note">Illustrative: layers of leverage and who each structure is optimized to protect</div>
+        <canvas id="chart-debt-beneficiary"></canvas>
+      </div>
+      <div class="compare-card" style="display:flex;flex-direction:column;justify-content:center;">
+        <h4>Who The Structure Serves</h4>
+        <div class="compare-row"><span class="metric">EDPR (corporate/IG)</span><span class="vals" style="font-size:14px;font-weight:600;">Lenders, minority public shareholders, EDP Group's own credit story — optimized to protect the balance sheet</span></div>
+        <div class="compare-row"><span class="metric">Finerge (holdco + SPV)</span><span class="vals" style="font-size:14px;font-weight:600;">The PE sponsor (Igneo / BNPP AM Alts) — optimized to maximize equity IRR on a levered check</span></div>
+        <div class="compare-row"><span class="metric">Practical CFO difference</span><span class="vals" style="font-size:14px;font-weight:600;">EDPR: manage one corporate credit story. Finerge: manage many SPV covenants + holdco refinancing</span></div>
+      </div>
+    </div>
+    <div class="narrative-card">
+      <p>These structures aren't better-or-worse, they're built for different beneficiaries. EDPR's recourse, group-level, ~4x-leverage-target corporate debt protects lenders, minority shareholders, and the EDP Group's own consolidated credit rating — it's a structure optimized for "don't blow up," not for maximizing return on the equity underneath it. Finerge's non-recourse, ring-fenced per-SPV project debt plus a Luxembourg holdco leverage layer on top is the classic two-layer infrastructure LBO structure, built specifically to shrink the sponsor's equity check and amplify the IRR on what's left. Both are rational — they just serve different owners with different objectives (steady public-market compounding vs a fund's return target within a defined hold period).</p>
+    </div>
+
+    <div class="section-title">Should Finerge Grow Like EDPR? — The Recommendation</div>
+    <div class="chart-row two">
+      <div class="chart-container tall">
+        <h3>Staged Approach to New-Market Entry</h3>
+        <div class="note">Financing tool should evolve market-by-market, not company-wide and not all at once</div>
+        <canvas id="chart-staged-approach"></canvas>
+      </div>
+      <div class="narrative-card" style="margin-bottom:0;">
+        <p><b>Decouple the financing tool from the growth strategy — they are not the same decision.</b> Stay on SPV/project finance as the default for anything Finerge already knows how to underwrite (Iberian wind, solar, co-located battery) — it's still the cheapest, most efficient capital for well-understood, contracted risk. Layer a thin corporate facility at the holdco level only to bridge the first few projects in a genuinely new market or technology, before those specific projects graduate to standalone SPV terms on their own merits — new-market SPVs get worse terms until a track record exists, and standalone battery revenue isn't bankable the same way contracted wind/solar is (anchor BESS to existing contracted assets, the way EDPR itself now does, rather than financing it standalone).</p>
+        <p><b>Don't rush the diversification decision.</b> EDPR diversified because it had saturated its home market; at ~11% of EDPR's scale, Finerge likely hasn't hit that ceiling yet in Iberia. Confirm how much organic runway remains at home before treating geographic expansion as inevitable — going all the way to an EDPR-style corporate structure prematurely would install EDPR's SG&amp;A tax before capturing any of EDPR's diversification benefit.</p>
+      </div>
+    </div>
+
+    <div class="section-title">Igneo's Playbook: Separate Regional Platforms, Not One Global Entity</div>
+    <div class="section-sub">Igneo (First Sentier Investors, ~$20bn AUM) runs Finerge alongside sister renewable platforms in other regions — as independent companies, not as one merged group.</div>
+    <div class="chart-row two">
+      <div class="chart-container tall">
+        <h3>Igneo Renewable Platforms by Region</h3>
+        <div class="note">Capacity shown as disclosed per platform (wind + solar + storage where applicable); DAH Group (Germany) is biogas, shown for completeness</div>
+        <canvas id="chart-igneo-platforms"></canvas>
+      </div>
+      <div class="compare-card" style="display:flex;flex-direction:column;justify-content:center;">
+        <h4>The Portfolio</h4>
+        <div class="compare-row"><span class="metric">Finerge (Iberia)</span><span class="vals">2,168 MW · 93 wind + 18 solar farms</span></div>
+        <div class="compare-row"><span class="metric">Terra-Gen (US)</span><span class="vals">Wind + solar + ~1,300 MW storage</span></div>
+        <div class="compare-row"><span class="metric">Soltage (US)</span><span class="vals">Solar across 18 US states</span></div>
+        <div class="compare-row"><span class="metric">Atmos Renewables (Australia)</span><span class="vals">1,727 MW · 9 wind + 6 solar farms</span></div>
+        <div class="compare-row"><span class="metric">DAH Group (Germany)</span><span class="vals">22 biogas plants</span></div>
+      </div>
+    </div>
+    <div class="narrative-card">
+      <p><b>Conclusion: keeping platforms separate is not just easier to sell — it is very likely worth more in aggregate than merging them.</b> A merged global entity narrows the buyer universe to generalists willing to value the whole diversified package; separate platforms can each go to the specialist buyer who values that specific footprint most (a European utility for Finerge's Iberian wind, a US infrastructure investor for Terra-Gen/Soltage, an Australian pension fund for Atmos) — usually at a premium to what a "conglomerate" sale would fetch, mirroring the same complexity discount visible in EDPR's own reported-vs-clean valuation gap. Ring-fencing also isolates risk: a bad year at one platform shouldn't touch another's ability to refinance.</p>
+      <p>Most of the commonly-cited "merger synergies" — shared procurement scale, shared corporate/digital functions, cross-portfolio technology transfer (e.g. Terra-Gen's battery-storage experience informing Finerge's BESS rollout) — do not actually require a legal or financial merger; they can be captured through shared-services arrangements while keeping balance sheets and legal entities fully separate. The one synergy that does require merging — cheaper, blended capital-markets access via a single rated corporate bond program — only matters for a permanent-capital vehicle chasing continuous growth (EDPR's situation), not a fund with LPs needing realized, timed exits. The real synergy capture event isn't Igneo merging its own platforms; it's whichever global strategic acquirer eventually buys a platform and folds it into infrastructure it already has. Igneo doesn't need to build that global infrastructure itself just to hand it over at exit.</p>
+    </div>
+  </section>
+
+  <!-- DATA TABLE -->
+  <section class="view" id="view-data">
+    <div class="section-title">Full Financial Data Table <span class="tag">2016-2025, €m unless noted</span></div>
+    <div class="section-sub">Click column headers to sort. IFRS consolidated basis (standardized financial statements dataset).</div>
+    <div class="table-section">
+      <table class="data-table" id="main-table"></table>
+    </div>
+    <div class="footnote">
+      <b>Sources:</b> EDPR Annual/Integrated Reports 2019-2025 (financial statements, key metrics pages, installed capacity notes); EDPR Investor Presentation March 2026; EDPR FY2025 Results Transcript; standardized cross-company financial statements &amp; multiples dataset covering EDPR and 11 sector peers (2016-2025).<br><br>
+      <b>Methodology notes:</b> (1) EDPR discloses two EBITDA bases: "IFRS/reported" (statutory consolidated, = EBIT + D&amp;A, so it absorbs impairments) and company-defined "Recurring EBITDA" (an APM that pro-rates equity-method JVs such as Ocean Winds and US tax-equity partnerships, and excludes non-recurring items). The two can differ by ~2x in a given year; both are shown where available, clearly labeled. (2) Installed capacity figures use EDPR's own "EBITDA + Net Equity" basis (proportional consolidation), consistent with how EDPR itself reports capacity and generation. (3) 2019 (~11.4 GW) and 2021 (~13.6 GW) capacity figures are derived by summing the subsidiary-only consolidated MW table and the equity-consolidated MW table disclosed in the Annual Report notes for those years; cross-checked against the 2020 company-reported figure (12.2 GW), matched to within 0.1 GW. (4) Generation (TWh): 2020, 2021, 2022, 2023, 2024, 2025 are company-disclosed; 2019 (~30.5 TWh) is derived from the 2020 Annual Report's disclosed -5% YoY decline. (5) Avg. selling price is only precisely disclosed for 2024-2025; earlier years are not shown as precise figures. (6) Finerge figures (net debt, capacity, generation, revenue, margin) are as provided in your brief and were not independently re-derived from source documents in this session; the implied Finerge EBITDA and Net Debt/EBITDA are simple arithmetic from those inputs, not an independently verified company disclosure. (7) All € figures are as reported in source currency; no FX restatement applied.
+    </div>
+  </section>
+
+</div>
+
+<script>
+const YEARS = [2016,2017,2018,2019,2020,2021,2022,2023,2024,2025];
+
+const FIN = {
+  revenue:        [1453.2,1601.6,1511.5,1642.1,1529.0,1580.5,2138.0,2007.8,2016.7,2267.1],
+  grossProfit:    [1203.3,1332.5,1226.3,1354.4,1247.5,1273.6,1737.5,1566.9,1565.4,1814.2],
+  ebitda:         [942.9,1097.2,1030.6,1153.0,992.6,1023.5,1219.3,941.1,890.3,1186.5],
+  ebit:           [321.7,584.1,475.4,592.0,410.8,435.0,547.0,217.9,75.0,303.1],
+  netIncome:      [56.3,275.9,313.4,475.1,555.7,655.4,616.2,309.0,-556.2,215.8],
+  cogs:           [-249.9,-269.1,-285.2,-287.7,-281.4,-306.9,-400.5,-440.9,-451.3,-453.0],
+  sga:            [-148.7,-158.6,-174.7,-153.5,-164.2,-202.7,-281.3,-277.9,-301.6,-338.6],
+  da:             [621.1,513.1,555.2,561.0,581.8,588.5,672.2,723.3,815.3,883.4],
+  netInterest:    [-214.5,-203.5,-216.5,-229.4,-140.1,-158.4,-247.6,-171.9,-148.8,-280.5],
+  taxRate:        [0.176,0.095,0.118,0.122,0.112,0.103,0.151,0.182,-0.056,0.354],
+  basicEPS:       [0.065,0.32,0.36,0.54,0.64,0.70,0.64,0.31,-0.54,0.21],
+  cfo:            [868.7,981.3,985.2,1089.9,907.7,811.5,1048.8,844.6,673.7,1039.9],
+  capex:          [-1019.2,-1037.2,-903.7,-1209.7,-1547.3,-2372.1,-2349.6,-4113.8,-4179.3,-2802.1],
+  fcf:            [-150.5,-55.9,81.5,-119.9,-639.6,-1560.6,-1300.8,-3269.2,-3505.6,-1762.2],
+  dividends:      [-84.7,-92.4,-112.9,-98.7,-106.6,-114.1,-155.1,-66.4,-51.1,-40.4],
+  payoutRatio:    [1.504,0.335,0.360,0.208,0.192,0.174,0.252,0.215,-0.092,0.187],
+  totalAssets:    [16734.5,16223.8,17538.7,17692.7,18162.6,22031.6,27453.0,30046.7,31661.2,30390.1],
+  totalEquity:    [7573.0,7895.2,8122.4,8334.7,8623.8,10174.9,10570.7,12652.4,11975.6,12180.2],
+  totalDebt:      [4016.2,3875.3,4213.4,4279.9,4836.5,4902.2,7300.1,8333.4,9514.1,9371.7],
+  cash:           [603.2,388.1,551.5,581.8,474.4,1003.8,1171.9,1371.8,1195.6,1198.8],
+  netDebt:        [3413.0,3487.2,3661.9,3698.1,4362.1,3898.4,6128.2,6961.6,8318.5,8172.9],
+  netDebtEbitda:  [3.62,3.18,3.55,3.21,4.39,3.81,5.03,7.40,9.34,6.89],
+  workingCapital: [-171.6,-596.1,-898.5,-883.2,-594.2,-394.4,-1899.5,-1816.5,-1435.4,-1132.4],
+  roe:            [0.0074,0.0349,0.0386,0.0570,0.0644,0.0644,0.0583,0.0244,-0.0464,0.0177],
+  roic:           [0.0220,0.0385,0.0303,0.0369,0.0237,0.0232,0.0246,0.0083,0.0028,0.0112],
+  assetTurnover:  [0.0868,0.0987,0.0862,0.0928,0.0842,0.0717,0.0779,0.0668,0.0637,0.0746],
+  marketCap:      [5265,6077,6782,9159,19889,21036,19768,18888,10440,12654],
+  evEbitda:       [9.5,9.9,11.5,10.1,30.1,29.5,18.8,27.0,18.5,20.0]
+};
+
+// Company-defined Recurring EBITDA APM (only years disclosed in extracted material)
+const RECURRING = {
+  years: [2023,2024,2025],
+  ebitda: [1845,1684,1974],
+  netDebtRecEbitda: [null,4.9,4.1]
+};
+
+// Installed capacity, GW — EBITDA + Net Equity basis
+const CAPACITY = {
+  years:      [2019,2020,2021,2022,2023,2024,2025],
+  gw:         [11.4,12.2,13.6,14.7,16.6,19.3,20.4],
+  note:       ['derived','reported','derived','reported','reported','reported','reported']
+};
+
+const CAPACITY_2028 = {years:[2023,2025,2028], gw:[17,20,22]};
+
+const TECH_MIX_2025 = {labels:['Wind Onshore','Solar PV (utility+DG)','Wind Offshore','BESS'], data:[64,29,4,3]};
+const GEO_2025 = {labels:['North America (53%, ~10.8 GW)','Europe (32%, ~6.6 GW)','South America (9%, ~1.8 GW)','APAC (6%, ~1.2 GW)'], data:[53,32,9,6]};
+const EUROPE_COUNTRY = {labels:['Spain','Portugal','Rest of Europe'], data:[35,28,37]};
+
+const GENERATION = {years:[2020,2023,2024,2025], twh:[29.0,34.6,36.6,40.6]};
+const GEN_REGION = {labels:['North America','Europe','South America'], y2024:[20.2,11.5,3.4], y2025:[23.3,11.5,4.2]};
+const PRICE_REGION = {labels:['North America ($/MWh)','Europe (€/MWh)'], y2024:[45.4,92.0], y2025:[47.4,80.1]};
+
+const PEERS_2025 = {
+  labels:['Iberdrola','Enel','Engie','RWE','Ørsted','SSE','NextEra','AES','Verbund','Constellation','CLP','EDPR','EDP'],
+  evEbitda:[13.6,8.4,7.2,22.4,11.2,7.6,20.1,13.4,9.0,19.7,10.0,20.0,10.8]
+};
+
+const STRATEGY_REGION = {labels:['North America','Europe','South America','APAC / Offshore & Other'], data:[60,20,10,10]};
+const NET_DEBT_BRIDGE = {labels:['2025 Net Debt','+ Gross Investment','- AR/Disposals/Tax Equity','- Organic Cash Flow','2028 Net Debt'], data:[8.1,7.5,-3.5,-5.5,6.5]};
+
+const COLORS = ['#1f6f8b','#e8a33d','#0d3b66','#5fa777','#c1542c','#8172B3','#937860','#4C72B0'];
+
+function fmt(v, type){
+  if(v===null||v===undefined) return 'n/a';
+  switch(type){
+    case 'eur_m': return '€'+Number(v).toLocaleString(undefined,{maximumFractionDigits:0})+'m';
+    case 'eur_bn': return '€'+(v/1000).toFixed(2)+'bn';
+    case 'pct': return (v*100).toFixed(1)+'%';
+    case 'pct1': return v.toFixed(1)+'%';
+    case 'x': return v.toFixed(2)+'x';
+    case 'gw': return v.toFixed(1)+' GW';
+    case 'twh': return v.toFixed(1)+' TWh';
+    case 'eur': return '€'+v.toFixed(2);
+    default: return Number(v).toLocaleString();
+  }
+}
+
+Chart.defaults.font.family = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+Chart.defaults.font.size = 13;
+Chart.defaults.color = '#66757f';
+
+function baseOpts(extra){
+  return Object.assign({
+    responsive:true, maintainAspectRatio:false,
+    interaction:{mode:'index', intersect:false},
+    plugins:{legend:{position:'top', labels:{usePointStyle:true, boxWidth:8, padding:14}}}
+  }, extra||{});
+}
+
+// ---- OVERVIEW ----
+new Chart(document.getElementById('chart-overview-pnl'), {
+  type:'bar',
+  data:{labels:YEARS, datasets:[
+    {type:'bar', label:'Revenue', data:FIN.revenue, backgroundColor:'#1f6f8b99', order:2},
+    {type:'bar', label:'EBITDA', data:FIN.ebitda, backgroundColor:'#e8a33d99', order:2},
+    {type:'line', label:'Net Income', data:FIN.netIncome, borderColor:'#c1542c', backgroundColor:'#c1542c', tension:.25, order:1, yAxisID:'y'}
+  ]},
+  options: baseOpts({scales:{y:{ticks:{callback:v=>'€'+v+'m'}}}})
+});
+
+new Chart(document.getElementById('chart-overview-region'), {
+  type:'doughnut',
+  data:{labels:GEO_2025.labels, datasets:[{data:GEO_2025.data, backgroundColor:COLORS, borderColor:'#fff', borderWidth:2}]},
+  options:{responsive:true, maintainAspectRatio:false, cutout:'55%', plugins:{legend:{position:'bottom', labels:{usePointStyle:true, boxWidth:8, padding:10, font:{size:12}}}}}
+});
+
+// ---- P&L ----
+new Chart(document.getElementById('chart-pnl-main'), {
+  type:'line',
+  data:{labels:YEARS, datasets:[
+    {label:'Revenue', data:FIN.revenue, borderColor:COLORS[0], backgroundColor:COLORS[0]+'20', fill:true, tension:.3},
+    {label:'Gross Profit', data:FIN.grossProfit, borderColor:COLORS[1], backgroundColor:COLORS[1]+'20', fill:false, tension:.3},
+    {label:'EBITDA', data:FIN.ebitda, borderColor:COLORS[2], backgroundColor:COLORS[2]+'20', fill:false, tension:.3},
+    {label:'EBIT', data:FIN.ebit, borderColor:COLORS[3], backgroundColor:COLORS[3]+'20', fill:false, tension:.3},
+    {label:'Net Income', data:FIN.netIncome, borderColor:COLORS[4], backgroundColor:COLORS[4]+'20', fill:false, tension:.3, borderDash:[4,3]}
+  ]},
+  options: baseOpts({scales:{y:{ticks:{callback:v=>'€'+v+'m'}}}})
+});
+
+new Chart(document.getElementById('chart-pnl-margins'), {
+  type:'line',
+  data:{labels:YEARS, datasets:[
+    {label:'Gross Margin', data:FIN.grossProfit.map((v,i)=>v/FIN.revenue[i]*100), borderColor:COLORS[0], tension:.3},
+    {label:'EBITDA Margin', data:FIN.ebitda.map((v,i)=>v/FIN.revenue[i]*100), borderColor:COLORS[1], tension:.3},
+    {label:'EBIT Margin', data:FIN.ebit.map((v,i)=>v/FIN.revenue[i]*100), borderColor:COLORS[2], tension:.3},
+    {label:'Net Margin', data:FIN.netIncome.map((v,i)=>v/FIN.revenue[i]*100), borderColor:COLORS[4], tension:.3, borderDash:[4,3]}
+  ]},
+  options: baseOpts({scales:{y:{ticks:{callback:v=>v+'%'}}}})
+});
+
+new Chart(document.getElementById('chart-pnl-cost'), {
+  type:'bar',
+  data:{labels:YEARS, datasets:[
+    {label:'COGS / Rev', data:FIN.cogs.map((v,i)=>-v/FIN.revenue[i]*100), backgroundColor:COLORS[0]+'CC'},
+    {label:'SG&A / Rev', data:FIN.sga.map((v,i)=>-v/FIN.revenue[i]*100), backgroundColor:COLORS[1]+'CC'},
+    {label:'D&A / Rev', data:FIN.da.map((v,i)=>v/FIN.revenue[i]*100), backgroundColor:COLORS[2]+'CC'}
+  ]},
+  options: baseOpts({scales:{x:{stacked:true}, y:{stacked:true, ticks:{callback:v=>v+'%'}}}})
+});
+
+new Chart(document.getElementById('chart-pnl-interest'), {
+  type:'bar',
+  data:{labels:YEARS, datasets:[
+    {type:'bar', label:'Net Interest Expense (€m)', data:FIN.netInterest.map(v=>-v), backgroundColor:COLORS[3]+'CC', yAxisID:'y'},
+    {type:'line', label:'Effective Tax Rate', data:FIN.taxRate.map(v=>v*100), borderColor:COLORS[4], yAxisID:'y1', tension:.3}
+  ]},
+  options: baseOpts({scales:{
+    y:{position:'left', ticks:{callback:v=>'€'+v+'m'}},
+    y1:{position:'right', grid:{display:false}, ticks:{callback:v=>v+'%'}}
+  }})
+});
+
+new Chart(document.getElementById('chart-pnl-eps'), {
+  type:'bar',
+  data:{labels:YEARS, datasets:[{label:'Basic EPS (€)', data:FIN.basicEPS, backgroundColor: FIN.basicEPS.map(v=>v<0?'#c0392bCC':'#1f6f8bCC')}]},
+  options: baseOpts({plugins:{legend:{display:false}}, scales:{y:{ticks:{callback:v=>'€'+v}}}})
+});
+
+// ---- BALANCE SHEET ----
+new Chart(document.getElementById('chart-bs-main'), {
+  type:'bar',
+  data:{labels:YEARS, datasets:[
+    {label:'Total Assets', data:FIN.totalAssets, backgroundColor:COLORS[0]+'99'},
+    {label:'Total Equity', data:FIN.totalEquity, backgroundColor:COLORS[3]+'CC'},
+    {label:'Total Debt', data:FIN.totalDebt, backgroundColor:COLORS[4]+'CC'}
+  ]},
+  options: baseOpts({scales:{y:{ticks:{callback:v=>'€'+v+'m'}}}})
+});
+
+new Chart(document.getElementById('chart-bs-leverage'), {
+  type:'line',
+  data:{labels:YEARS, datasets:[
+    {label:'Net Debt / IFRS EBITDA', data:FIN.netDebtEbitda, borderColor:COLORS[4], tension:.3},
+    {label:'Net Debt / Recurring EBITDA (APM, 2023-25)', data:YEARS.map(y=>{const idx=RECURRING.years.indexOf(y); return idx>=0? (y===2023? 4.9 : RECURRING.netDebtRecEbitda[idx]) : null;}), borderColor:COLORS[1], borderDash:[5,3], tension:.3, spanGaps:false}
+  ]},
+  options: baseOpts({scales:{y:{ticks:{callback:v=>v+'x'}}}})
+});
+
+new Chart(document.getElementById('chart-cf-main'), {
+  type:'bar',
+  data:{labels:YEARS, datasets:[
+    {type:'bar', label:'CFO', data:FIN.cfo, backgroundColor:COLORS[3]+'CC'},
+    {type:'bar', label:'Capex', data:FIN.capex, backgroundColor:COLORS[4]+'CC'},
+    {type:'line', label:'Levered FCF', data:FIN.fcf, borderColor:'#26210f', tension:.3}
+  ]},
+  options: baseOpts({scales:{y:{ticks:{callback:v=>'€'+v+'m'}}}})
+});
+
+new Chart(document.getElementById('chart-returns'), {
+  type:'line',
+  data:{labels:YEARS, datasets:[
+    {label:'ROE', data:FIN.roe.map(v=>v*100), borderColor:COLORS[0], tension:.3},
+    {label:'ROIC', data:FIN.roic.map(v=>v*100), borderColor:COLORS[1], tension:.3},
+    {label:'Asset Turnover x10 (Rev/Assets)', data:FIN.assetTurnover.map(v=>v*1000), borderColor:COLORS[2], tension:.3, borderDash:[4,3]}
+  ]},
+  options: baseOpts({scales:{y:{ticks:{callback:v=>v+'%'}}}})
+});
+
+new Chart(document.getElementById('chart-dividends'), {
+  type:'bar',
+  data:{labels:YEARS, datasets:[
+    {type:'bar', label:'Dividends Paid (€m)', data:FIN.dividends.map(v=>-v), backgroundColor:COLORS[0]+'CC', yAxisID:'y'},
+    {type:'line', label:'Payout Ratio', data:FIN.payoutRatio.map(v=>v*100), borderColor:COLORS[4], yAxisID:'y1', tension:.3}
+  ]},
+  options: baseOpts({scales:{y:{position:'left', ticks:{callback:v=>'€'+v+'m'}}, y1:{position:'right', grid:{display:false}, ticks:{callback:v=>v+'%'}}}})
+});
+
+new Chart(document.getElementById('chart-valuation'), {
+  type:'bar',
+  data:{labels:YEARS, datasets:[
+    {type:'bar', label:'Market Cap (€m)', data:FIN.marketCap, backgroundColor:COLORS[0]+'99', yAxisID:'y'},
+    {type:'line', label:'EV/EBITDA', data:FIN.evEbitda, borderColor:COLORS[4], yAxisID:'y1', tension:.3}
+  ]},
+  options: baseOpts({scales:{y:{position:'left', ticks:{callback:v=>'€'+(v/1000).toFixed(0)+'bn'}}, y1:{position:'right', grid:{display:false}, ticks:{callback:v=>v+'x'}}}})
+});
+
+new Chart(document.getElementById('chart-peers'), {
+  type:'bar',
+  data:{labels:PEERS_2025.labels, datasets:[{label:'2025 EV/EBITDA', data:PEERS_2025.evEbitda, backgroundColor: PEERS_2025.labels.map(l=>l==='EDPR'?'#c1542c':'#1f6f8b99')}]},
+  options: baseOpts({indexAxis:'y', plugins:{legend:{display:false}}, scales:{x:{ticks:{callback:v=>v+'x'}}}})
+});
+
+// ---- OPERATIONS ----
+new Chart(document.getElementById('chart-capacity-growth'), {
+  type:'bar',
+  data:{labels:CAPACITY.years, datasets:[
+    {type:'bar', label:'Installed Capacity (GW)', data:CAPACITY.gw, backgroundColor:CAPACITY.note.map(n=>n==='derived'?'#1f6f8b66':'#1f6f8bCC')},
+    {type:'line', label:'2028 plan path', data:CAPACITY.years.map(y=>{const i=CAPACITY_2028.years.indexOf(y); return i>=0?CAPACITY_2028.gw[i]:null;}), borderColor:'#e8a33d', borderDash:[6,3], spanGaps:true, tension:0}
+  ]},
+  options: baseOpts({scales:{y:{ticks:{callback:v=>v+' GW'}}}})
+});
+
+new Chart(document.getElementById('chart-tech-mix'), {
+  type:'doughnut',
+  data:{labels:TECH_MIX_2025.labels, datasets:[{data:TECH_MIX_2025.data, backgroundColor:[COLORS[0],COLORS[1],COLORS[2],COLORS[3]], borderColor:'#fff', borderWidth:2}]},
+  options:{responsive:true, maintainAspectRatio:false, cutout:'55%', plugins:{legend:{position:'bottom', labels:{usePointStyle:true, boxWidth:8, padding:10, font:{size:12}}}}}
+});
+
+new Chart(document.getElementById('chart-geo-capacity'), {
+  type:'doughnut',
+  data:{labels:GEO_2025.labels, datasets:[{data:GEO_2025.data, backgroundColor:COLORS, borderColor:'#fff', borderWidth:2}]},
+  options:{responsive:true, maintainAspectRatio:false, cutout:'55%', plugins:{legend:{position:'bottom', labels:{usePointStyle:true, boxWidth:8, padding:8, font:{size:11}}}}}
+});
+
+new Chart(document.getElementById('chart-europe-country'), {
+  type:'doughnut',
+  data:{labels:EUROPE_COUNTRY.labels, datasets:[{data:EUROPE_COUNTRY.data, backgroundColor:[COLORS[0],COLORS[1],COLORS[2]], borderColor:'#fff', borderWidth:2}]},
+  options:{responsive:true, maintainAspectRatio:false, cutout:'55%', plugins:{legend:{position:'bottom', labels:{usePointStyle:true, boxWidth:8, padding:8, font:{size:12}}}}}
+});
+
+new Chart(document.getElementById('chart-generation'), {
+  type:'line',
+  data:{labels:GENERATION.years, datasets:[{label:'Generation (TWh)', data:GENERATION.twh, borderColor:COLORS[0], backgroundColor:COLORS[0]+'30', fill:true, tension:.3}]},
+  options: baseOpts({plugins:{legend:{display:false}}, scales:{y:{ticks:{callback:v=>v+' TWh'}}}})
+});
+
+new Chart(document.getElementById('chart-gen-region'), {
+  type:'bar',
+  data:{labels:GEN_REGION.labels, datasets:[
+    {label:'2024', data:GEN_REGION.y2024, backgroundColor:COLORS[0]+'99'},
+    {label:'2025', data:GEN_REGION.y2025, backgroundColor:COLORS[1]+'CC'}
+  ]},
+  options: baseOpts({scales:{y:{ticks:{callback:v=>v+' TWh'}}}})
+});
+
+new Chart(document.getElementById('chart-price-region'), {
+  type:'bar',
+  data:{labels:PRICE_REGION.labels, datasets:[
+    {label:'2024', data:PRICE_REGION.y2024, backgroundColor:COLORS[0]+'99'},
+    {label:'2025', data:PRICE_REGION.y2025, backgroundColor:COLORS[1]+'CC'}
+  ]},
+  options: baseOpts({})
+});
+
+// ---- STRATEGY ----
+new Chart(document.getElementById('chart-strategy-region'), {
+  type:'doughnut',
+  data:{labels:STRATEGY_REGION.labels, datasets:[{data:STRATEGY_REGION.data, backgroundColor:COLORS, borderColor:'#fff', borderWidth:2}]},
+  options:{responsive:true, maintainAspectRatio:false, cutout:'55%', plugins:{legend:{position:'bottom', labels:{usePointStyle:true, boxWidth:8, padding:10, font:{size:12}}}}}
+});
+
+new Chart(document.getElementById('chart-strategy-bridge'), {
+  type:'bar',
+  data:{labels:NET_DEBT_BRIDGE.labels, datasets:[{label:'€bn', data:NET_DEBT_BRIDGE.data, backgroundColor:NET_DEBT_BRIDGE.data.map(v=>v<0?'#2e8b57CC':'#1f6f8bCC')}]},
+  options: baseOpts({plugins:{legend:{display:false}}, scales:{y:{ticks:{callback:v=>'€'+v+'bn'}}}})
+});
+
+// ---- DEEP DIVE DATA ----
+const CORE_MARGIN = FIN.grossProfit.map((gp,i)=> (gp + FIN.sga[i]) / FIN.revenue[i] * 100);
+const REPORTED_MARGIN = FIN.ebitda.map((v,i)=> v/FIN.revenue[i]*100);
+const SGA_PCT = FIN.sga.map((v,i)=> -v/FIN.revenue[i]*100);
+const COGS_PCT = FIN.cogs.map((v,i)=> -v/FIN.revenue[i]*100);
+
+const FINERGE_INPUT = {revenue:450, margin:0.85};
+const FINERGE_EBITDA = FINERGE_INPUT.revenue*FINERGE_INPUT.margin;
+const FINERGE_NETDEBT = 1900;
+const FINERGE_ND_EBITDA = FINERGE_NETDEBT/FINERGE_EBITDA;
+
+const EV_2025 = FIN.marketCap[9] + FIN.netDebt[9];
+const REC_EBITDA_2025 = 1974;
+const REPORTED_EBITDA_2025 = FIN.ebitda[9];
+const EV_INDEXED = FIN.marketCap.map((mc,i)=> (mc+FIN.netDebt[i]));
+const EV_IDX = EV_INDEXED.map(v=> v/EV_INDEXED[0]*100);
+const EBITDA_IDX = FIN.ebitda.map(v=> v/FIN.ebitda[0]*100);
+
+const GEN_FULL = {years:[2019,2020,2021,2022,2023,2024,2025], twh:[30.5,29.0,30.3,33.4,34.6,36.6,40.6], derived:[true,false,false,false,false,false,false]};
+const ASP_BLENDED = {years:[2024,2025], price:[58.9,53.0]};
+
+const REGION_BRIDGE = {labels:['North America','Europe','South America','APAC'], data:[145,-137,6,-1]};
+
+new Chart(document.getElementById('chart-margin-bridge'), {
+  type:'line',
+  data:{labels:YEARS, datasets:[
+    {label:'Reported (IFRS) EBITDA Margin', data:REPORTED_MARGIN, borderColor:COLORS[4], backgroundColor:COLORS[4]+'20', fill:false, tension:.3},
+    {label:'Core Margin (ex one-offs)', data:CORE_MARGIN, borderColor:COLORS[0], backgroundColor:COLORS[0]+'20', fill:false, tension:.3}
+  ]},
+  options: baseOpts({scales:{y:{ticks:{callback:v=>v+'%'}}}})
+});
+
+new Chart(document.getElementById('chart-cost-drag'), {
+  type:'line',
+  data:{labels:YEARS, datasets:[
+    {label:'SG&A / Revenue', data:SGA_PCT, borderColor:COLORS[1], tension:.3},
+    {label:'COGS / Revenue', data:COGS_PCT, borderColor:COLORS[2], tension:.3}
+  ]},
+  options: baseOpts({scales:{y:{ticks:{callback:v=>v+'%'}}}})
+});
+
+new Chart(document.getElementById('chart-margin-complexity'), {
+  type:'bar',
+  data:{labels:['EDPR 2019 (less diversified)','EDPR 2025 (fully global)','Finerge today (implied)'], datasets:[{label:'EBITDA-equivalent margin', data:[CORE_MARGIN[3], CORE_MARGIN[9], 85], backgroundColor:['#1f6f8b99','#1f6f8bCC','#c1542cCC']}]},
+  options: baseOpts({plugins:{legend:{display:false}}, scales:{y:{ticks:{callback:v=>v+'%'}}}})
+});
+
+new Chart(document.getElementById('chart-finerge-ebitda'), {
+  type:'bar',
+  data:{labels:['Revenue','Implied EBITDA (85%)'], datasets:[{label:'€m', data:[FINERGE_INPUT.revenue, FINERGE_EBITDA], backgroundColor:['#1f6f8b99','#c1542cCC']}]},
+  options: baseOpts({plugins:{legend:{display:false}}, scales:{y:{ticks:{callback:v=>'€'+v+'m'}}}})
+});
+
+new Chart(document.getElementById('chart-true-multiple'), {
+  type:'bar',
+  data:{labels:['EV / Reported EBITDA','EV / Recurring EBITDA (APM)'], datasets:[{label:'x', data:[(EV_2025/REPORTED_EBITDA_2025), (EV_2025/REC_EBITDA_2025)], backgroundColor:['#c1542cCC','#1f6f8bCC']}]},
+  options: baseOpts({plugins:{legend:{display:false}}, scales:{y:{ticks:{callback:v=>v.toFixed(1)+'x'}}}})
+});
+
+new Chart(document.getElementById('chart-ev-vs-ebitda'), {
+  type:'line',
+  data:{labels:YEARS, datasets:[
+    {label:'Enterprise Value (indexed, 2016=100)', data:EV_IDX, borderColor:COLORS[0], tension:.3},
+    {label:'Reported EBITDA (indexed, 2016=100)', data:EBITDA_IDX, borderColor:COLORS[4], tension:.3}
+  ]},
+  options: baseOpts({})
+});
+
+new Chart(document.getElementById('chart-price-volume'), {
+  type:'bar',
+  data:{labels:GEN_FULL.years, datasets:[
+    {type:'bar', label:'Generation (TWh)', data:GEN_FULL.twh, backgroundColor:GEN_FULL.derived.map(d=>d?'#1f6f8b55':'#1f6f8bCC'), yAxisID:'y'},
+    {type:'line', label:'Avg Selling Price (€/MWh)', data:GEN_FULL.years.map(y=>{const i=ASP_BLENDED.years.indexOf(y); return i>=0?ASP_BLENDED.price[i]:null;}), borderColor:'#e8a33d', yAxisID:'y1', spanGaps:false, tension:.2}
+  ]},
+  options: baseOpts({scales:{y:{position:'left', ticks:{callback:v=>v+' TWh'}}, y1:{position:'right', grid:{display:false}, ticks:{callback:v=>'€'+v}}}})
+});
+
+new Chart(document.getElementById('chart-region-bridge'), {
+  type:'bar',
+  data:{labels:REGION_BRIDGE.labels, datasets:[{label:'YoY €m impact', data:REGION_BRIDGE.data, backgroundColor:REGION_BRIDGE.data.map(v=>v<0?'#c0392bCC':'#2e8b57CC')}]},
+  options: baseOpts({plugins:{legend:{display:false}}, scales:{y:{ticks:{callback:v=>'€'+v+'m'}}}})
+});
+
+new Chart(document.getElementById('chart-leverage-compare'), {
+  type:'bar',
+  data:{labels:['EDPR (IFRS basis)','EDPR (Recurring EBITDA)','Finerge (implied from your inputs)'], datasets:[{label:'Net Debt / EBITDA', data:[FIN.netDebtEbitda[9], (FIN.netDebt[9]/REC_EBITDA_2025), FINERGE_ND_EBITDA], backgroundColor:['#1f6f8b99','#1f6f8bCC','#c1542cCC']}]},
+  options: baseOpts({plugins:{legend:{display:false}}, scales:{y:{ticks:{callback:v=>v.toFixed(1)+'x'}}}})
+});
+
+// ---- STRATEGIC CONCLUSIONS ----
+new Chart(document.getElementById('chart-debt-beneficiary'), {
+  type:'bar',
+  data:{
+    labels:['EDPR (corporate/IG)','Finerge (holdco + SPV)'],
+    datasets:[
+      {label:'Project/SPV-level debt', data:[0, 65], backgroundColor:'#1f6f8bCC', stack:'s'},
+      {label:'Corporate / holdco debt layer', data:[100, 25], backgroundColor:'#e8a33dCC', stack:'s'}
+    ]
+  },
+  options: baseOpts({indexAxis:'y', scales:{x:{stacked:true, max:100, ticks:{callback:v=>v+'%'}}, y:{stacked:true}}})
+});
+
+new Chart(document.getElementById('chart-staged-approach'), {
+  type:'bar',
+  data:{
+    labels:['Stage 1: Core market\n(Iberia today)','Stage 2: New market entry\n(pioneer projects)','Stage 3: Proven track record\n(graduated)'],
+    datasets:[
+      {label:'SPV / Project Finance share', data:[90, 30, 80], backgroundColor:'#1f6f8bCC'},
+      {label:'Corporate / Bridge Equity share', data:[10, 70, 20], backgroundColor:'#c1542cCC'}
+    ]
+  },
+  options: baseOpts({scales:{x:{stacked:true}, y:{stacked:true, ticks:{callback:v=>v+'%'}}}})
+});
+
+const IGNEO_PLATFORMS = {
+  labels:['Finerge (Iberia)','Terra-Gen (US)','Atmos Renewables (Australia)','Soltage (US)'],
+  mw:[2168, 1300, 1727, null],
+  note:['Wind + Solar','Wind + Solar + Storage','Wind + Solar','Solar (18 US states, MW not disclosed)']
+};
+new Chart(document.getElementById('chart-igneo-platforms'), {
+  type:'bar',
+  data:{labels:IGNEO_PLATFORMS.labels, datasets:[{label:'Disclosed capacity (MW)', data:IGNEO_PLATFORMS.mw, backgroundColor:['#c1542cCC','#1f6f8b99','#1f6f8b99','#1f6f8b55']}]},
+  options: baseOpts({indexAxis:'y', plugins:{legend:{display:false}}, scales:{x:{ticks:{callback:v=>v+' MW'}}}})
+});
+
+// ---- DATA TABLE ----
+const TABLE_ROWS = [
+  {label:'Revenue', data:FIN.revenue, fmt:'eur_m', section:true},
+  {label:'Gross Profit', data:FIN.grossProfit, fmt:'eur_m'},
+  {label:'EBITDA (IFRS)', data:FIN.ebitda, fmt:'eur_m'},
+  {label:'EBIT', data:FIN.ebit, fmt:'eur_m'},
+  {label:'Net Income', data:FIN.netIncome, fmt:'eur_m'},
+  {label:'Basic EPS', data:FIN.basicEPS, fmt:'eur'},
+  {label:'Cash Flow', data:null, section:true},
+  {label:'Cash from Operations', data:FIN.cfo, fmt:'eur_m'},
+  {label:'Capital Expenditures', data:FIN.capex, fmt:'eur_m'},
+  {label:'Levered Free Cash Flow', data:FIN.fcf, fmt:'eur_m'},
+  {label:'Dividends Paid', data:FIN.dividends, fmt:'eur_m'},
+  {label:'Balance Sheet', data:null, section:true},
+  {label:'Total Assets', data:FIN.totalAssets, fmt:'eur_m'},
+  {label:'Total Equity', data:FIN.totalEquity, fmt:'eur_m'},
+  {label:'Total Debt', data:FIN.totalDebt, fmt:'eur_m'},
+  {label:'Net Debt', data:FIN.netDebt, fmt:'eur_m'},
+  {label:'Net Debt / EBITDA (IFRS)', data:FIN.netDebtEbitda, fmt:'x'},
+  {label:'Working Capital', data:FIN.workingCapital, fmt:'eur_m'},
+  {label:'Returns', data:null, section:true},
+  {label:'ROE', data:FIN.roe, fmt:'pct'},
+  {label:'ROIC', data:FIN.roic, fmt:'pct'},
+  {label:'Market Cap (year-end)', data:FIN.marketCap, fmt:'eur_m'},
+  {label:'EV/EBITDA', data:FIN.evEbitda, fmt:'x'}
+];
+
+function renderTable(){
+  const tbl = document.getElementById('main-table');
+  let thead = '<thead><tr><th>Metric</th>' + YEARS.map(y=>`<th>${y}</th>`).join('') + '</tr></thead>';
+  let tbody = '<tbody>';
+  TABLE_ROWS.forEach(row=>{
+    if(row.section){
+      tbody += `<tr class="section-row"><td>${row.label}</td>` + YEARS.map(()=>'<td></td>').join('') + '</tr>';
+    } else {
+      tbody += `<tr><td>${row.label}</td>` + row.data.map(v=>`<td>${fmt(v,row.fmt)}</td>`).join('') + '</tr>';
+    }
+  });
+  tbody += '</tbody>';
+  tbl.innerHTML = thead + tbody;
+}
+renderTable();
+
+// ---- TAB NAV ----
+document.querySelectorAll('.nav-tabs button').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('.nav-tabs button').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('section.view').forEach(s=>s.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('view-'+btn.dataset.view).classList.add('active');
+  });
+});
+</script>
+</body>
+</html>

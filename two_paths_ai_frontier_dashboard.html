@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Two Paths to the AI Frontier — Board Briefing</title>
+<style>
+  :root{
+    --navy:#152238;
+    --navy-2:#1D2E4A;
+    --slate:#5B6478;
+    --paper:#F6F5F1;
+    --card:#FFFFFF;
+    --line:#E4E1D8;
+    --gold:#B8924A;
+    --teal:#2D6E6E;
+    --red:#A24A3E;
+    --text:#1C2331;
+    --text-soft:#5B6478;
+    --radius:10px;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--text);
+    font-family:"Iowan Old Style","Georgia",serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .sans{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;}
+  .wrap{max-width:1180px;margin:0 auto;padding:36px 28px 60px;}
+
+  /* HEADER */
+  header{
+    background:linear-gradient(135deg,var(--navy) 0%,var(--navy-2) 100%);
+    color:#EDEFF4;
+    border-radius:var(--radius);
+    padding:34px 40px;
+    margin-bottom:28px;
+    position:relative;
+    overflow:hidden;
+  }
+  header::after{
+    content:"";
+    position:absolute;top:-40px;right:-40px;
+    width:220px;height:220px;border-radius:50%;
+    background:radial-gradient(circle,rgba(184,146,74,0.18) 0%,rgba(184,146,74,0) 70%);
+  }
+  .eyebrow{
+    font-family:"Iowan Old Style","Georgia",serif;
+    text-transform:uppercase;letter-spacing:2.2px;font-size:11px;
+    color:var(--gold);margin-bottom:10px;font-weight:600;
+  }
+  h1{margin:0 0 8px;font-size:30px;font-weight:600;line-height:1.25;max-width:820px;}
+  .subhead{font-family:var(--sans);color:#C6CBDA;font-size:14.5px;max-width:760px;line-height:1.55;margin:0;}
+
+  /* KPI ROW */
+  .kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:28px;}
+  .kpi-card{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:20px 20px 18px;
+  }
+  .kpi-label{font-family:var(--sans);font-size:11px;text-transform:uppercase;letter-spacing:0.9px;color:var(--text-soft);margin-bottom:8px;font-weight:600;}
+  .kpi-value{font-size:26px;font-weight:600;line-height:1.1;color:var(--navy);}
+  .kpi-sub{font-family:var(--sans);font-size:12px;color:var(--text-soft);margin-top:6px;line-height:1.4;}
+  .kpi-card.flag .kpi-value{color:var(--red);}
+  .kpi-card.flag-good .kpi-value{color:var(--teal);}
+
+  /* SECTION LABEL */
+  .section-label{
+    font-family:var(--sans);font-size:12px;text-transform:uppercase;letter-spacing:1.4px;
+    color:var(--text-soft);font-weight:700;margin:38px 0 14px;display:flex;align-items:center;gap:10px;
+  }
+  .section-label::after{content:"";flex:1;height:1px;background:var(--line);}
+
+  /* TWO COLUMN STRATEGY COMPARISON */
+  .strategy-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+  .strategy-card{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:24px 26px;position:relative;
+  }
+  .strategy-card.us{border-top:4px solid var(--slate);}
+  .strategy-card.cn{border-top:4px solid var(--gold);}
+  .strategy-title{font-size:19px;font-weight:600;margin-bottom:2px;}
+  .strategy-tag{font-family:var(--sans);font-size:11.5px;color:var(--text-soft);margin-bottom:16px;display:block;}
+  .strategy-card table{width:100%;border-collapse:collapse;font-family:var(--sans);font-size:13px;}
+  .strategy-card table td{padding:9px 0;vertical-align:top;border-bottom:1px solid var(--line);}
+  .strategy-card table tr:last-child td{border-bottom:none;}
+  .strategy-card table td:first-child{width:34%;color:var(--text-soft);font-weight:600;font-size:11.5px;text-transform:uppercase;letter-spacing:0.4px;padding-right:12px;}
+
+  /* PYRAMID DIAGRAM */
+  .pyramid-section{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:26px 30px 20px;}
+  .pyramid-flex{display:grid;grid-template-columns:1.1fr 1fr;gap:30px;align-items:center;}
+  .pyramid-legend{font-family:var(--sans);font-size:13px;line-height:1.6;color:var(--text);}
+  .pyramid-legend .layer-row{display:flex;gap:10px;margin-bottom:14px;align-items:flex-start;}
+  .swatch{width:12px;height:12px;border-radius:3px;margin-top:4px;flex-shrink:0;}
+  .layer-row b{display:block;font-size:13.5px;margin-bottom:2px;}
+  .layer-row span.detail{color:var(--text-soft);font-size:12.5px;}
+
+  /* BARRIERS */
+  .barrier-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+  .barrier-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:24px 26px;}
+  .barrier-card h3{font-size:17px;margin:0 0 4px;}
+  .barrier-card .barrier-kind{font-family:var(--sans);font-size:11.5px;text-transform:uppercase;letter-spacing:0.8px;color:var(--gold);font-weight:700;margin-bottom:14px;display:block;}
+  .barrier-card.china .barrier-kind{color:var(--red);}
+  .barrier-list{font-family:var(--sans);font-size:13.3px;line-height:1.55;margin:0;padding-left:18px;color:var(--text);}
+  .barrier-list li{margin-bottom:11px;}
+  .barrier-list li b{color:var(--navy);}
+
+  /* CONCLUSION BANNER */
+  .conclusion{
+    margin-top:30px;background:var(--navy);color:#EDEFF4;border-radius:var(--radius);
+    padding:26px 32px;display:flex;gap:24px;align-items:center;
+  }
+  .conclusion .icon-num{font-size:34px;font-weight:700;color:var(--gold);font-family:var(--sans);}
+  .conclusion p{font-family:var(--sans);font-size:14px;line-height:1.6;margin:0;color:#D6DAE6;}
+  .conclusion b{color:#fff;}
+
+  footer{margin-top:26px;font-family:var(--sans);font-size:11px;color:var(--text-soft);line-height:1.6;border-top:1px solid var(--line);padding-top:16px;}
+
+  @media (max-width:900px){
+    .kpi-row{grid-template-columns:repeat(2,1fr);}
+    .strategy-grid,.barrier-grid,.pyramid-flex{grid-template-columns:1fr;}
+  }
+  @media print{
+    body{background:#fff;}
+    .kpi-card,.strategy-card,.barrier-card,.pyramid-section{box-shadow:none;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow sans">Board Briefing — AI Strategy Landscape</div>
+    <h1>Two Paths to the AI Frontier: Compute Scale vs. Algorithmic Efficiency</h1>
+    <p class="subhead">How U.S. frontier labs and Moonshot AI (Kimi) are pursuing structurally different routes to the same destination — and why neither side can simply copy the other's playbook.</p>
+  </header>
+
+  <div class="kpi-row">
+    <div class="kpi-card">
+      <div class="kpi-label">Cost per token, Kimi vs. Claude/GPT tier</div>
+      <div class="kpi-value">5–6x cheaper</div>
+      <div class="kpi-sub">Kimi K2.6 vs. comparable U.S. frontier models, current API pricing</div>
+    </div>
+    <div class="kpi-card flag">
+      <div class="kpi-label">Top-tier coding benchmark gap</div>
+      <div class="kpi-value">−7.4 pts</div>
+      <div class="kpi-sub">SWE-Bench Verified: Claude Opus 87.6% vs. Kimi K2.6 80.2%</div>
+    </div>
+    <div class="kpi-card flag-good">
+      <div class="kpi-label">Agentic tool-use benchmark</div>
+      <div class="kpi-value">Kimi leads</div>
+      <div class="kpi-sub">HLE (with tools): Kimi ~54–58% vs. Claude Opus ~53%</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Claimed token efficiency gain</div>
+      <div class="kpi-value">~2.0x</div>
+      <div class="kpi-sub">Muon/MuonClip optimizer vs. standard AdamW, per Moonshot's own reporting</div>
+    </div>
+  </div>
+
+  <div class="section-label">Strategic Posture</div>
+  <div class="strategy-grid">
+    <div class="strategy-card us">
+      <div class="strategy-title">U.S. Frontier Labs</div>
+      <span class="strategy-tag sans">Anthropic · OpenAI · Google — capital- and compute-led</span>
+      <table>
+        <tr><td>Core lever</td><td>Buy more and better GPUs; scale parameters, data, and capital together</td></tr>
+        <tr><td>Cost posture</td><td>Premium pricing funds continuous frontier investment; cost efficiency is secondary to capability ceiling</td></tr>
+        <tr><td>Risk tolerance</td><td>Conservative on untested training techniques at scale — failed runs on rented top-tier clusters are extremely expensive</td></tr>
+        <tr><td>Distribution</td><td>Closed weights, API-metered access; monetization tied to being the best, not the cheapest</td></tr>
+        <tr><td>Where it wins</td><td>Highest-stakes reasoning and coding tasks (SWE-Bench Verified, GPQA, competition math)</td></tr>
+      </table>
+    </div>
+    <div class="strategy-card cn">
+      <div class="strategy-title">Moonshot AI (Kimi)</div>
+      <span class="strategy-tag sans">Compute-constrained by export controls — efficiency-led by necessity</span>
+      <table>
+        <tr><td>Core lever</td><td>Extract more learning per unit of compute: better optimizer, cheaper long-context architecture, parallel agents</td></tr>
+        <tr><td>Cost posture</td><td>Cost efficiency is the product — open weights and 5–6x lower price are the core commercial pitch</td></tr>
+        <tr><td>Risk tolerance</td><td>High — willing to push new optimizers to trillion-parameter scale and fix instability (e.g. logit explosions) live in training</td></tr>
+        <tr><td>Distribution</td><td>Open weights; monetization via ecosystem adoption and inference volume, not premium quality</td></tr>
+        <tr><td>Where it wins</td><td>Cost-sensitive, high-volume agentic workloads and tool-augmented tasks</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="section-label">Where Each Side Invests — Mapped to the Capability Stack</div>
+  <div class="pyramid-section">
+    <div class="pyramid-flex">
+      <svg viewBox="0 0 480 320" xmlns="http://www.w3.org/2000/svg">
+        <polygon points="240,20 440,110 440,300 40,300 40,110" fill="none" stroke="var(--line)" stroke-width="0"/>
+        <!-- top layer -->
+        <polygon points="150,110 330,110 400,180 80,180" fill="#EDE6D4" stroke="#D9CFB4" stroke-width="1"/>
+        <!-- mid layer -->
+        <polygon points="80,180 400,180 420,240 60,240" fill="#E3EEEE" stroke="#C7DEDE" stroke-width="1"/>
+        <!-- base layer -->
+        <polygon points="60,240 420,240 440,300 40,300" fill="#EAECF1" stroke="#D3D8E4" stroke-width="1"/>
+        <text x="240" y="148" text-anchor="middle" font-family="Georgia,serif" font-size="14" fill="#1C2331" font-weight="600">Capabilities</text>
+        <text x="240" y="166" text-anchor="middle" font-family="Georgia,serif" font-size="11" fill="#5B6478">Long context · Agents · Multimodal</text>
+        <text x="240" y="214" text-anchor="middle" font-family="Georgia,serif" font-size="14" fill="#1C2331" font-weight="600">Architecture</text>
+        <text x="240" y="230" text-anchor="middle" font-family="Georgia,serif" font-size="11" fill="#5B6478">Representation · Context handling</text>
+        <text x="240" y="272" text-anchor="middle" font-family="Georgia,serif" font-size="14" fill="#1C2331" font-weight="600">Training Foundation</text>
+        <text x="240" y="288" text-anchor="middle" font-family="Georgia,serif" font-size="11" fill="#5B6478">Scaling law · Optimizer · Compute</text>
+      </svg>
+      <div class="pyramid-legend">
+        <div class="layer-row">
+          <div class="swatch" style="background:#5B6478;"></div>
+          <div><b>U.S. approach — push more resource into every layer</b><span class="detail">Bigger clusters, more training tokens, larger models, longer "thinking" chains per query. Each layer improves by adding more of the same input.</span></div>
+        </div>
+        <div class="layer-row">
+          <div class="swatch" style="background:var(--gold);"></div>
+          <div><b>Kimi's approach — re-engineer each layer's efficiency</b><span class="detail">Foundation: Muon optimizer (~2x learning per token). Architecture: linear-attention mix cuts long-context cost. Capabilities: agent swarms trade one large model for many parallel smaller calls.</span></div>
+        </div>
+        <div class="layer-row">
+          <div class="swatch" style="background:var(--teal);"></div>
+          <div><b>Net effect</b><span class="detail">Same capability stack, reached through cost substitution rather than cost addition — a materially cheaper route to a similar (not identical) result.</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-label">Why Neither Side Can Simply Copy the Other</div>
+  <div class="barrier-grid">
+    <div class="barrier-card">
+      <span class="barrier-kind">Structural barrier — U.S. labs</span>
+      <h3>Organizational and commercial inertia, not technical ignorance</h3>
+      <ul class="barrier-list">
+        <li><b>Capital abundance removes urgency.</b> When compute is not the binding constraint, there is less institutional pressure to prioritize optimizer research over simply buying more GPUs.</li>
+        <li><b>Sunk infrastructure.</b> Training pipelines, tooling, and engineering teams are built around existing methods (AdamW-class optimizers, dense attention). Switching is a multi-quarter re-engineering effort, not a config change.</li>
+        <li><b>Revenue model conflict.</b> Premium, closed-API pricing depends on being demonstrably the best model, not the cheapest to run — this reduces the incentive to publish or prioritize efficiency gains that would commoditize the offering.</li>
+        <li><b>Risk aversion at scale.</b> A failed trillion-parameter training run on premium clusters is enormously costly; U.S. labs have historically favored proven methods over experimental optimizers that carry instability risk (e.g. the logit-explosion issue Moonshot had to solve live).</li>
+      </ul>
+    </div>
+    <div class="barrier-card china">
+      <span class="barrier-kind">Structural barrier — China / Moonshot</span>
+      <h3>A physical ceiling that engineering cannot fully offset</h3>
+      <ul class="barrier-list">
+        <li><b>Export controls on leading-edge chips.</b> U.S. restrictions block sale of Nvidia's top-tier accelerators (H100/H200/B200-class) to China; Moonshot trains on downgraded variants (e.g. H800).</li>
+        <li><b>No domestic equivalent at the same node.</b> Chinese alternatives (Huawei Ascend and others) lag on fabrication process and interconnect bandwidth — the gap is measured in silicon manufacturing capability, not model design.</li>
+        <li><b>Efficiency has a ceiling too.</b> Better optimizers and architectures can multiply the output of existing compute, but cannot substitute indefinitely for raw hardware headroom — this is visible in the residual benchmark gap on the hardest reasoning tasks.</li>
+        <li><b>Strategic implication.</b> This is a forced strategy, not a preference — it explains why efficiency-first research is a survival requirement for Chinese labs in a way it is not for their U.S. counterparts.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="conclusion">
+    <div class="icon-num sans">＋</div>
+    <p><b>The combined scenario is the one to watch:</b> a lab with both frontier-grade compute <i>and</i> Moonshot-grade algorithmic efficiency would not add these advantages — it would compound them, since token efficiency multiplies the effective value of every GPU-hour. Today, structural incentives keep the two approaches apart: capital abundance dulls the urgency for efficiency research in the U.S., while export controls make efficiency research non-optional in China. That separation is the current strategic equilibrium — and the first mover to credibly close it in either direction would gain a lead that is very difficult to compete away with capital alone.</p>
+  </div>
+
+  <footer>
+    Figures drawn from Moonshot AI's own technical presentation of Kimi K2/K2.5/K2.6 and third-party benchmark aggregators (Artificial Analysis, SWE-Bench, HLE) as of Q2 2026. Benchmark methodologies vary by evaluation harness and are not perfectly comparable across vendors; figures should be treated as directional rather than exact. This is a strategic framing document for internal discussion, not investment or procurement guidance.
+  </footer>
+
+</div>
+</body>
+</html>

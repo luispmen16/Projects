@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Claude vs. Kimi — Board Briefing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#152238;
+    --navy-2:#1D2E4A;
+    --slate:#5B6478;
+    --paper:#F6F5F1;
+    --card:#FFFFFF;
+    --line:#E4E1D8;
+    --gold:#B8924A;
+    --teal:#2D6E6E;
+    --red:#A24A3E;
+    --text:#1C2331;
+    --text-soft:#5B6478;
+    --radius:12px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html{-webkit-text-size-adjust:100%;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--text);
+    font-family:"Poppins","Segoe UI",Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    font-size:17px;
+  }
+  .sans{font-family:"Poppins","Segoe UI",Helvetica,Arial,sans-serif;}
+  .wrap{max-width:1280px;margin:0 auto;padding:36px 28px 70px;}
+
+  /* HEADER */
+  header{
+    background:linear-gradient(135deg,var(--navy) 0%,var(--navy-2) 100%);
+    color:#EDEFF4;
+    border-radius:var(--radius);
+    padding:38px 44px;
+    margin-bottom:30px;
+    position:relative;
+    overflow:hidden;
+  }
+  header::after{
+    content:"";
+    position:absolute;top:-40px;right:-40px;
+    width:240px;height:240px;border-radius:50%;
+    background:radial-gradient(circle,rgba(184,146,74,0.18) 0%,rgba(184,146,74,0) 70%);
+  }
+  .eyebrow{
+    text-transform:uppercase;letter-spacing:2.4px;font-size:13px;
+    color:var(--gold);margin-bottom:12px;font-weight:600;
+  }
+  h1{margin:0 0 10px;font-size:34px;font-weight:600;line-height:1.25;max-width:880px;}
+  .subhead{color:#C6CBDA;font-size:16.5px;max-width:800px;line-height:1.6;margin:0;}
+
+  /* KPI ROW */
+  .kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-bottom:30px;}
+  .kpi-card{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:22px 22px 20px;
+  }
+  .kpi-label{font-size:13px;text-transform:uppercase;letter-spacing:0.9px;color:var(--text-soft);margin-bottom:10px;font-weight:600;}
+  .kpi-value{font-size:30px;font-weight:600;line-height:1.1;color:var(--navy);}
+  .kpi-sub{font-size:14px;color:var(--text-soft);margin-top:8px;line-height:1.45;}
+  .kpi-card.flag .kpi-value{color:var(--red);}
+  .kpi-card.flag-good .kpi-value{color:var(--teal);}
+
+  /* SECTION LABEL */
+  .section-label{
+    font-size:14px;text-transform:uppercase;letter-spacing:1.4px;
+    color:var(--text-soft);font-weight:700;margin:42px 0 16px;display:flex;align-items:center;gap:10px;
+  }
+  .section-label::after{content:"";flex:1;height:1px;background:var(--line);}
+
+  /* TWO COLUMN STRATEGY COMPARISON */
+  .strategy-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+  .strategy-card{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:26px 28px;position:relative;
+  }
+  .strategy-card.claude{border-top:4px solid var(--slate);}
+  .strategy-card.kimi{border-top:4px solid var(--gold);}
+  .strategy-title{font-size:22px;font-weight:600;margin-bottom:3px;}
+  .strategy-tag{font-size:13.5px;color:var(--text-soft);margin-bottom:18px;display:block;}
+  .strategy-card table{width:100%;border-collapse:collapse;font-size:15px;}
+  .strategy-card table td{padding:11px 0;vertical-align:top;border-bottom:1px solid var(--line);}
+  .strategy-card table tr:last-child td{border-bottom:none;}
+  .strategy-card table td:first-child{width:34%;color:var(--text-soft);font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:0.4px;padding-right:14px;}
+
+  /* PYRAMID DIAGRAM */
+  .pyramid-mini{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:26px 30px;margin-bottom:20px;display:grid;grid-template-columns:440px 1fr;gap:30px;align-items:center;}
+  .pyramid-mini .cap{font-size:15px;color:var(--text-soft);line-height:1.6;}
+  .pyramid-mini .cap b{color:var(--navy);}
+  .pyramid-mini svg{width:100%;height:auto;display:block;}
+
+  /* DETAILED INVESTMENT COMPARISON TABLE */
+  .invest-table-wrap{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow-x:auto;-webkit-overflow-scrolling:touch;}
+  .scroll-hint{font-size:12.5px;color:var(--text-soft);padding:8px 16px 0;display:none;}
+  table.invest-table{width:100%;min-width:1180px;border-collapse:collapse;font-size:15px;}
+  table.invest-table thead th{
+    text-align:left;padding:14px 18px;background:var(--navy);color:#EDEFF4;
+    font-size:12.5px;text-transform:uppercase;letter-spacing:0.6px;font-weight:700;
+  }
+  table.invest-table thead th:first-child{width:11%;}
+  table.invest-table thead th.claude-col{background:#3A4560;}
+  table.invest-table thead th.kimi-col{background:#8C6E33;}
+  table.invest-table thead th.example-col{width:24%;background:#40506B;}
+  table.invest-table thead th.cost-col{width:19%;}
+  table.invest-table tbody tr{border-bottom:1px solid var(--line);}
+  table.invest-table tbody tr:last-child{border-bottom:none;}
+  table.invest-table tbody tr.layer-start td{border-top:2px solid var(--navy);}
+  table.invest-table td{padding:15px 18px;vertical-align:top;line-height:1.55;}
+  td.layer-tag{font-weight:700;color:var(--navy);font-size:13px;text-transform:uppercase;letter-spacing:0.4px;white-space:nowrap;}
+  td.component-name{font-weight:600;color:var(--text);width:14%;}
+  td.claude-cell{background:#F7F8FA;}
+  td.kimi-cell{background:#FBF7EE;}
+  td.example-cell{background:#F2F4F8;font-size:14.5px;color:var(--text);}
+  td.cost-cell{padding-top:12px;padding-bottom:12px;}
+  .cost-line{display:flex;align-items:baseline;gap:7px;margin-bottom:6px;font-size:14px;}
+  .cost-line:last-child{margin-bottom:0;}
+  .cost-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;}
+  .cost-dot.claude-dot{background:var(--slate);}
+  .cost-dot.kimi-dot{background:var(--gold);}
+  .cost-line b{font-weight:700;}
+  .cost-winner{margin-top:8px;font-size:12.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.4px;padding:4px 9px;border-radius:5px;display:inline-block;}
+  .cost-winner.kimi-wins{background:#F2E9D3;color:#8C6E33;}
+  .cost-winner.claude-wins{background:#E4E7ED;color:#3A4560;}
+  .cost-winner.tie{background:#E4EEEE;color:var(--teal);}
+
+  /* BARRIERS */
+  .barrier-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+  .barrier-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:26px 28px;}
+  .barrier-card h3{font-size:19px;margin:0 0 5px;font-weight:600;}
+  .barrier-card .barrier-kind{font-size:13px;text-transform:uppercase;letter-spacing:0.8px;color:var(--gold);font-weight:700;margin-bottom:16px;display:block;}
+  .barrier-card.kimi .barrier-kind{color:var(--red);}
+  .barrier-list{font-size:15px;line-height:1.6;margin:0;padding-left:20px;color:var(--text);}
+  .barrier-list li{margin-bottom:13px;}
+  .barrier-list li b{color:var(--navy);}
+
+  /* PIPELINE SECTION */
+  .pipeline-intro{font-size:15.5px;color:var(--text-soft);line-height:1.6;margin:0 0 20px;max-width:920px;}
+  .pipeline-intro b{color:var(--navy);}
+  .pipeline-wrap{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow-x:auto;-webkit-overflow-scrolling:touch;margin-bottom:20px;}
+  table.pipeline-table{width:100%;min-width:900px;border-collapse:collapse;font-size:15px;}
+  table.pipeline-table thead th{
+    text-align:left;padding:14px 18px;background:var(--navy);color:#EDEFF4;
+    font-size:12.5px;text-transform:uppercase;letter-spacing:0.6px;font-weight:700;
+  }
+  table.pipeline-table thead th:first-child{width:6%;}
+  table.pipeline-table thead th:nth-child(3){width:14%;}
+  table.pipeline-table tbody tr{border-bottom:1px solid var(--line);}
+  table.pipeline-table tbody tr:last-child{border-bottom:none;}
+  table.pipeline-table td{padding:16px 18px;vertical-align:top;line-height:1.55;}
+  .stage-num{
+    display:flex;align-items:center;justify-content:center;
+    width:34px;height:34px;border-radius:50%;background:var(--navy);color:#fff;
+    font-weight:700;font-size:15px;
+  }
+  td.stage-task{font-weight:600;color:var(--text);}
+  .model-pill{display:inline-block;padding:5px 12px;border-radius:20px;font-size:13px;font-weight:700;letter-spacing:0.2px;}
+  .model-pill.kimi-pill{background:#F2E9D3;color:#8C6E33;}
+  .model-pill.claude-pill{background:#E4E7ED;color:#3A4560;}
+  td.stage-why{color:var(--text-soft);font-size:14px;}
+  .pipeline-callout{
+    background:#F2F4F8;border:1px solid var(--line);border-radius:var(--radius);
+    padding:22px 26px;display:flex;gap:20px;align-items:flex-start;
+  }
+  .pipeline-callout .callout-label{
+    font-size:12.5px;text-transform:uppercase;letter-spacing:0.8px;font-weight:700;color:var(--teal);
+    white-space:nowrap;padding-top:2px;
+  }
+  .pipeline-callout p{font-size:15px;line-height:1.6;margin:0;color:var(--text);}
+  .pipeline-callout p b{color:var(--navy);}
+  .pipeline-caveat{font-size:13.5px;color:var(--text-soft);line-height:1.6;margin-top:14px;font-style:italic;}
+
+  /* CONCLUSION BANNER */
+  .conclusion{
+    margin-top:32px;background:var(--navy);color:#EDEFF4;border-radius:var(--radius);
+    padding:28px 34px;display:flex;gap:26px;align-items:center;
+  }
+  .conclusion .icon-num{font-size:38px;font-weight:700;color:var(--gold);}
+  .conclusion p{font-size:16px;line-height:1.65;margin:0;color:#D6DAE6;}
+  .conclusion b{color:#fff;}
+
+  footer{margin-top:28px;font-size:13px;color:var(--text-soft);line-height:1.65;border-top:1px solid var(--line);padding-top:18px;}
+
+  /* IPAD / TABLET FRIENDLY BREAKPOINTS */
+  @media (max-width:1024px){
+    .wrap{padding:28px 20px 60px;}
+    h1{font-size:28px;}
+    .kpi-row{grid-template-columns:repeat(2,1fr);}
+    .pyramid-mini{grid-template-columns:1fr;}
+    .pyramid-mini svg{max-width:420px;margin:0 auto;}
+    .scroll-hint{display:block;}
+  }
+  @media (max-width:834px){
+    .strategy-grid,.barrier-grid{grid-template-columns:1fr;}
+  }
+  @media (max-width:640px){
+    .kpi-row{grid-template-columns:1fr 1fr;}
+    header{padding:28px 26px;}
+  }
+  @media print{
+    body{background:#fff;}
+    .kpi-card,.strategy-card,.barrier-card,.pyramid-mini,.invest-table-wrap{box-shadow:none;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow">Board Briefing — AI Strategy Landscape</div>
+    <h1>Claude vs. Kimi: Compute Scale vs. Algorithmic Efficiency</h1>
+    <p class="subhead">Two structurally different routes to the same destination — and why neither side can simply copy the other's playbook.</p>
+  </header>
+
+  <div class="kpi-row">
+    <div class="kpi-card">
+      <div class="kpi-label">Cost per token, Kimi vs. Claude</div>
+      <div class="kpi-value">5–6x cheaper</div>
+      <div class="kpi-sub">Kimi K2.6 vs. comparable Claude model, current API pricing</div>
+    </div>
+    <div class="kpi-card flag">
+      <div class="kpi-label">Gap on real-world coding tests</div>
+      <div class="kpi-value">−7.4 pts</div>
+      <div class="kpi-sub">Independent test of fixing actual software bugs: Claude scores 87.6% correct, Kimi scores 80.2%</div>
+    </div>
+    <div class="kpi-card flag-good">
+      <div class="kpi-label">Problem-solving with outside tools</div>
+      <div class="kpi-value">Kimi leads</div>
+      <div class="kpi-sub">Test of solving hard problems using web search and other tools: Kimi ~54–58% correct vs. Claude ~53%</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Claimed learning-efficiency gain</div>
+      <div class="kpi-value">~2.0x</div>
+      <div class="kpi-sub">Kimi's new training method vs. the industry-standard method, per Moonshot's own reporting</div>
+    </div>
+  </div>
+
+  <div class="section-label">Strategic Posture</div>
+  <div class="strategy-grid">
+    <div class="strategy-card claude">
+      <div class="strategy-title">Claude (Anthropic)</div>
+      <span class="strategy-tag">Capital- and compute-led</span>
+      <table>
+        <tr><td>Core lever</td><td>Buy more and better GPUs; scale parameters, data, and capital together</td></tr>
+        <tr><td>Cost posture</td><td>Premium pricing funds continuous frontier investment; cost efficiency is secondary to capability ceiling</td></tr>
+        <tr><td>Risk tolerance</td><td>Conservative on untested training techniques at scale — failed runs on rented top-tier clusters are extremely expensive</td></tr>
+        <tr><td>Distribution</td><td>Closed weights, API-metered access; monetization tied to being the best, not the cheapest</td></tr>
+        <tr><td>Where it wins</td><td>The hardest, highest-stakes tasks — real-world software debugging, graduate-level science questions, and advanced math problems</td></tr>
+      </table>
+    </div>
+    <div class="strategy-card kimi">
+      <div class="strategy-title">Kimi (Moonshot AI)</div>
+      <span class="strategy-tag">Compute-constrained by export controls — efficiency-led by necessity</span>
+      <table>
+        <tr><td>Core lever</td><td>Extract more learning per unit of compute: better optimizer, cheaper long-context architecture, parallel agents</td></tr>
+        <tr><td>Cost posture</td><td>Cost efficiency is the product — open weights and 5–6x lower price are the core commercial pitch</td></tr>
+        <tr><td>Risk tolerance</td><td>High — willing to push new optimizers to trillion-parameter scale and fix instability (e.g. logit explosions) live in training</td></tr>
+        <tr><td>Distribution</td><td>Open weights; monetization via ecosystem adoption and inference volume, not premium quality</td></tr>
+        <tr><td>Where it wins</td><td>Cost-sensitive, high-volume agentic workloads and tool-augmented tasks</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="section-label">Where Each Side Invests — Component by Component</div>
+
+  <div class="pyramid-mini">
+    <svg viewBox="0 0 720 400" xmlns="http://www.w3.org/2000/svg">
+      <!-- layer bands -->
+      <polygon points="180,60 540,60 630,170 90,170" fill="#EDE6D4" stroke="#D9CFB4" stroke-width="1.5"/>
+      <polygon points="90,170 630,170 660,260 60,260" fill="#E3EEEE" stroke="#C7DEDE" stroke-width="1.5"/>
+      <polygon points="60,260 660,260 680,360 40,360" fill="#EAECF1" stroke="#D3D8E4" stroke-width="1.5"/>
+
+      <text x="360" y="82" text-anchor="middle" font-family="Poppins,sans-serif" font-size="15" fill="#1C2331" font-weight="700">CAPABILITIES</text>
+      <!-- capability chips -->
+      <rect x="115" y="95" width="150" height="58" rx="9" fill="#FFFFFF" stroke="#C9BE9F" stroke-width="1.3"/>
+      <text x="190" y="120" text-anchor="middle" font-family="Poppins,sans-serif" font-size="12.5" font-weight="600" fill="#1C2331">Complex</text>
+      <text x="190" y="136" text-anchor="middle" font-family="Poppins,sans-serif" font-size="12.5" font-weight="600" fill="#1C2331">Problem-Solving</text>
+
+      <rect x="285" y="95" width="150" height="58" rx="9" fill="#FFFFFF" stroke="#C9BE9F" stroke-width="1.3"/>
+      <text x="360" y="120" text-anchor="middle" font-family="Poppins,sans-serif" font-size="12.5" font-weight="600" fill="#1C2331">Multimodal</text>
+      <text x="360" y="136" text-anchor="middle" font-family="Poppins,sans-serif" font-size="12.5" font-weight="600" fill="#1C2331">Understanding</text>
+
+      <rect x="455" y="95" width="150" height="58" rx="9" fill="#FFFFFF" stroke="#C9BE9F" stroke-width="1.3"/>
+      <text x="530" y="120" text-anchor="middle" font-family="Poppins,sans-serif" font-size="12.5" font-weight="600" fill="#1C2331">Tool Use &amp;</text>
+      <text x="530" y="136" text-anchor="middle" font-family="Poppins,sans-serif" font-size="12.5" font-weight="600" fill="#1C2331">Instructions</text>
+
+      <text x="360" y="192" text-anchor="middle" font-family="Poppins,sans-serif" font-size="15" fill="#1C2331" font-weight="700">ARCHITECTURE</text>
+      <rect x="95" y="205" width="255" height="46" rx="9" fill="#FFFFFF" stroke="#A9CFCF" stroke-width="1.3"/>
+      <text x="222" y="233" text-anchor="middle" font-family="Poppins,sans-serif" font-size="12.5" font-weight="600" fill="#1C2331">Long-Document Handling</text>
+
+      <rect x="370" y="205" width="255" height="46" rx="9" fill="#FFFFFF" stroke="#A9CFCF" stroke-width="1.3"/>
+      <text x="497" y="233" text-anchor="middle" font-family="Poppins,sans-serif" font-size="12.5" font-weight="600" fill="#1C2331">Model Size vs. Running Cost</text>
+
+      <text x="360" y="284" text-anchor="middle" font-family="Poppins,sans-serif" font-size="15" fill="#1C2331" font-weight="700">TRAINING FOUNDATION</text>
+      <rect x="75" y="297" width="270" height="46" rx="9" fill="#FFFFFF" stroke="#C6CCDA" stroke-width="1.3"/>
+      <text x="210" y="325" text-anchor="middle" font-family="Poppins,sans-serif" font-size="12.5" font-weight="600" fill="#1C2331">Learning Process (Optimizer)</text>
+
+      <rect x="365" y="297" width="270" height="46" rx="9" fill="#FFFFFF" stroke="#C6CCDA" stroke-width="1.3"/>
+      <text x="500" y="325" text-anchor="middle" font-family="Poppins,sans-serif" font-size="12.5" font-weight="600" fill="#1C2331">Training Data Volume</text>
+    </svg>
+    <div class="cap">This is the same three-layer stack from the earlier slide, now showing the actual building blocks inside each layer. The table below walks down it block by block, using one running example throughout: <b>"Produce a market research report — quantify total market size, competitor positions, and market shares."</b> For each block, it shows Claude's approach, Kimi's approach, how each would handle that exact request, and which model comes out ahead on cost.</div>
+  </div>
+
+  <div class="invest-table-wrap">
+    <div class="scroll-hint">← Swipe to see all columns →</div>
+    <table class="invest-table">
+      <thead>
+        <tr>
+          <th>Layer</th>
+          <th>Building Block</th>
+          <th class="claude-col">Claude's Approach</th>
+          <th class="kimi-col">Kimi's Approach</th>
+          <th class="example-col">Applied to the Market Research Example</th>
+          <th class="cost-col">Cost Comparison</th>
+        </tr>
+      </thead>
+      <tbody>
+
+        <tr class="layer-start">
+          <td class="layer-tag" rowspan="2">Training<br>Foundation</td>
+          <td class="component-name">Learning process (optimizer)</td>
+          <td class="claude-cell">Uses the industry-standard method for adjusting the model during training. Well proven, but treats each piece of the model somewhat independently.</td>
+          <td class="kimi-cell">Uses a newer method that looks at how all the pieces of the model relate to one another at once, extracting roughly double the learning from the same training material.</td>
+          <td class="example-cell">Doesn't change how either model handles the request directly — it determines how "sharp" each model's underlying reasoning is once trained, which shows up later in how well it interprets ambiguous market data.</td>
+          <td class="cost-cell">
+            <div class="cost-line"><span class="cost-dot claude-dot"></span>Standard training compute cost</div>
+            <div class="cost-line"><span class="cost-dot kimi-dot"></span><b>~2x less</b> compute for equivalent learning</div>
+            <span class="cost-winner kimi-wins">Kimi cheaper</span>
+          </td>
+        </tr>
+        <tr>
+          <td class="component-name">Training data volume</td>
+          <td class="claude-cell">Keeps expanding the total amount of text and data fed into the model, funded by large ongoing capital investment.</td>
+          <td class="kimi-cell">Focuses on squeezing more learning out of data it already has, including having the AI rewrite its own training material in different words.</td>
+          <td class="example-cell">Both models have likely seen similar public market data during training; the difference shows up in depth of reasoning about that data, not in which facts each model knows.</td>
+          <td class="cost-cell">
+            <div class="cost-line"><span class="cost-dot claude-dot"></span>Cost scales with data volume acquired</div>
+            <div class="cost-line"><span class="cost-dot kimi-dot"></span>Cost <b>decoupled</b> from constant new data buys</div>
+            <span class="cost-winner kimi-wins">Kimi cheaper</span>
+          </td>
+        </tr>
+
+        <tr class="layer-start">
+          <td class="layer-tag" rowspan="2">Architecture</td>
+          <td class="component-name">Long-document handling</td>
+          <td class="claude-cell">Uses a "check everything against everything" method to read long documents. Most thorough, but computing cost grows fast as documents get longer.</td>
+          <td class="kimi-cell">Uses a lighter-weight scanning method most of the time, with a full thorough check only periodically — cheaper over very long documents.</td>
+          <td class="example-cell">If you feed in 30 competitor annual reports plus analyst notes at once, Claude reads all of it more thoroughly; Kimi processes the same volume faster and cheaper, with a small trade-off in cross-document precision.</td>
+          <td class="cost-cell">
+            <div class="cost-line"><span class="cost-dot claude-dot"></span>Cost rises sharply with document length</div>
+            <div class="cost-line"><span class="cost-dot kimi-dot"></span><b>Much lower</b> cost at the same length</div>
+            <span class="cost-winner kimi-wins">Kimi cheaper</span>
+          </td>
+        </tr>
+        <tr>
+          <td class="component-name">Model size vs. running cost</td>
+          <td class="claude-cell">Uses most of its internal machinery on every single question asked, regardless of how simple or complex it is.</td>
+          <td class="kimi-cell">Built as a large model overall, but only "wakes up" a small fraction of its internal machinery for any given question.</td>
+          <td class="example-cell">A simple sub-question like "what's Competitor A's headcount?" costs Claude close to what a hard question costs; Kimi spends far less on the easy sub-questions inside the same report.</td>
+          <td class="cost-cell">
+            <div class="cost-line"><span class="cost-dot claude-dot"></span>Flat cost per question, regardless of difficulty</div>
+            <div class="cost-line"><span class="cost-dot kimi-dot"></span><b>Lower</b> cost on easier sub-tasks</div>
+            <span class="cost-winner kimi-wins">Kimi cheaper</span>
+          </td>
+        </tr>
+
+        <tr class="layer-start">
+          <td class="layer-tag" rowspan="3">Capabilities</td>
+          <td class="component-name">Solving hard, multi-step problems</td>
+          <td class="claude-cell">Works through the problem carefully as a single reasoning process, thinking longer before answering.</td>
+          <td class="kimi-cell">Splits the task across many smaller AI "workers" running at the same time, each handling a piece, then combines the results.</td>
+          <td class="example-cell">Claude works through market sizing, competitor mapping, and share estimates sequentially, in one careful pass. Kimi can assign one worker to market sizing, one to competitor profiles, and one to share estimates in parallel, then merge them.</td>
+          <td class="cost-cell">
+            <div class="cost-line"><span class="cost-dot claude-dot"></span>Higher cost per question on complex tasks</div>
+            <div class="cost-line"><span class="cost-dot kimi-dot"></span><b>Cheaper</b>, spread across parallel workers</div>
+            <span class="cost-winner kimi-wins">Kimi cheaper</span>
+          </td>
+        </tr>
+        <tr>
+          <td class="component-name">Understanding images and text together</td>
+          <td class="claude-cell">Strong, mature image and chart understanding, well integrated with its text reasoning.</td>
+          <td class="kimi-cell">Trained on images and text together from day one, so the two skills reinforce each other.</td>
+          <td class="example-cell">Both can read a competitor's investor-deck chart and extract the numbers; this block mainly affects training cost, not the visible quality of the market research output.</td>
+          <td class="cost-cell">
+            <div class="cost-line"><span class="cost-dot claude-dot"></span>Two training efforts historically, now converging</div>
+            <div class="cost-line"><span class="cost-dot kimi-dot"></span><b>One</b> combined training process</div>
+            <span class="cost-winner tie">Similar cost</span>
+          </td>
+        </tr>
+        <tr>
+          <td class="component-name">Following instructions reliably / using tools</td>
+          <td class="claude-cell">Strong, mature track record on real-world tasks — the highest-scoring model on the hardest reasoning and coding tests.</td>
+          <td class="kimi-cell">Trained from the start with its tools "built in," rather than added afterward — performs especially well on tasks needing web search or running code.</td>
+          <td class="example-cell">For pulling live competitor pricing or filings from the web mid-report, Kimi's native tool training gives it an edge; for the final written synthesis and judgment calls, Claude tends to produce a more polished, reliable result.</td>
+          <td class="cost-cell">
+            <div class="cost-line"><span class="cost-dot claude-dot"></span><b>Higher quality</b> on judgment-heavy synthesis</div>
+            <div class="cost-line"><span class="cost-dot kimi-dot"></span><b>Lower cost</b> on tool-heavy data-gathering</div>
+            <span class="cost-winner claude-wins">Claude more expensive</span>
+          </td>
+        </tr>
+
+      </tbody>
+    </table>
+  </div>
+
+  <div class="section-label">Why Neither Side Can Simply Copy the Other</div>
+  <div class="barrier-grid">
+    <div class="barrier-card claude">
+      <span class="barrier-kind">Structural barrier — Claude / Anthropic</span>
+      <h3>Organizational and commercial inertia, not technical ignorance</h3>
+      <ul class="barrier-list">
+        <li><b>Capital abundance removes urgency.</b> When compute is not the binding constraint, there is less institutional pressure to prioritize optimizer research over simply buying more GPUs.</li>
+        <li><b>Sunk infrastructure.</b> Training pipelines, tooling, and engineering teams are built around existing methods. Switching is a multi-quarter re-engineering effort, not a config change.</li>
+        <li><b>Revenue model conflict.</b> Premium, closed-API pricing depends on being demonstrably the best model, not the cheapest to run — this reduces the incentive to prioritize efficiency gains that would commoditize the offering.</li>
+        <li><b>Risk aversion at scale.</b> A failed trillion-parameter training run on premium clusters is enormously costly; the safer path favors proven methods over experimental optimizers that carry instability risk.</li>
+      </ul>
+    </div>
+    <div class="barrier-card kimi">
+      <span class="barrier-kind">Structural barrier — Kimi / Moonshot</span>
+      <h3>A physical ceiling that engineering cannot fully offset</h3>
+      <ul class="barrier-list">
+        <li><b>Export controls on leading-edge chips.</b> U.S. restrictions block sale of Nvidia's top-tier accelerators to China; Moonshot trains on downgraded variants instead.</li>
+        <li><b>No domestic equivalent at the same node.</b> Chinese chip alternatives lag on fabrication process and interconnect bandwidth — the gap is measured in silicon manufacturing capability, not model design.</li>
+        <li><b>Efficiency has a ceiling too.</b> Better optimizers and architectures can multiply the output of existing compute, but cannot substitute indefinitely for raw hardware headroom — visible in the residual gap on the hardest reasoning tasks.</li>
+        <li><b>Strategic implication.</b> This is a forced strategy, not a preference — efficiency-first research is a survival requirement in a way it is not for Claude.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="section-label">How to Optimize Using Both — A Practical Pipeline</div>
+  <p class="pipeline-intro">Rather than choosing one model, <b>route each stage of the work to whichever model is structurally suited for it</b>: Kimi for high-volume, repetitive processing; Claude for the judgment calls and the final polished output. Using the market research example throughout:</p>
+
+  <div class="pipeline-wrap">
+    <table class="pipeline-table">
+      <thead>
+        <tr>
+          <th>Stage</th>
+          <th>Task</th>
+          <th>Model</th>
+          <th>Why</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><div class="stage-num">1</div></td>
+          <td class="stage-task">Bulk extraction — read all 30 annual reports and analyst notes, pull out raw figures (revenue, headcount, market commentary)</td>
+          <td><span class="model-pill kimi-pill">Kimi</span></td>
+          <td class="stage-why">High volume, mostly repetitive structure — cost scales fast on Claude but stays cheap on Kimi</td>
+        </tr>
+        <tr>
+          <td><div class="stage-num">2</div></td>
+          <td class="stage-task">Parallel sub-analysis — market sizing, competitor profiles, and share estimates run as separate jobs at the same time</td>
+          <td><span class="model-pill kimi-pill">Kimi</span></td>
+          <td class="stage-why">Exactly the parallel-worker pattern it's built for; cheap to run many of these at once</td>
+        </tr>
+        <tr>
+          <td><div class="stage-num">3</div></td>
+          <td class="stage-task">Targeted verification — spot-check the 5–10 numbers that will actually appear in the board deck, especially any that depended on connecting details across two distant documents</td>
+          <td><span class="model-pill claude-pill">Claude</span></td>
+          <td class="stage-why">Precisely where Kimi's compressed-processing trade-off is riskiest — verify load-bearing numbers before they reach the board</td>
+        </tr>
+        <tr>
+          <td><div class="stage-num">4</div></td>
+          <td class="stage-task">Final synthesis — turn the structured extracts into the actual narrative, resolve contradictions between sources, make the judgment calls</td>
+          <td><span class="model-pill claude-pill">Claude</span></td>
+          <td class="stage-why">The "polished, reliable" work — where reasoning quality matters more than cost</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="pipeline-callout">
+    <span class="callout-label">Cost logic</span>
+    <p>If bulk extraction and parallel sub-analysis (Stages 1–2) make up roughly <b>85–90% of total volume</b>, routing that portion to Kimi at about <b>1/5th to 1/6th the cost</b>, while keeping Claude for the smaller high-value synthesis slice (Stages 3–4), produces a blended cost reduction in the range of <b>60–70% versus running everything on Claude</b> — without changing the quality of the final deliverable, since that remains a full Claude output.</p>
+  </div>
+  <p class="pipeline-caveat">Note: this requires actual engineering — API calls to both providers with a script or agent orchestrating the handoff — not something done by hand in a single chat window. It is a legitimate, production-proven pattern (cheap model fans out, expensive model finishes), not a theoretical one.</p>
+
+  <div class="conclusion">
+    <div class="icon-num">+</div>
+    <p><b>The combined scenario is the one to watch:</b> a model with both Claude-level compute <i>and</i> Kimi-level algorithmic efficiency would not add these advantages — it would compound them, since learning efficiency multiplies the effective value of every GPU-hour. Today, structural incentives keep the two approaches apart: capital abundance dulls the urgency for efficiency research at Claude's scale, while export controls make efficiency research non-optional for Kimi. That separation is the current strategic equilibrium — and whichever side credibly closes it first would gain a lead that is very difficult to compete away with capital alone.</p>
+  </div>
+
+  <footer>
+    Figures drawn from Moonshot AI's own technical presentation of its Kimi models and independent AI benchmark trackers, as of Q2 2026. Different testing groups use different methods, so results are not perfectly comparable across vendors — figures here should be read as directional rather than exact. This is a strategic framing document for internal discussion, not investment or procurement guidance.
+  </footer>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, viewport-fit=cover">
+<title>Análise Comparativa Setorial — Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink: #0E1420;
+  --surface: #161E2E;
+  --surface-alt: #1D2740;
+  --surface-alt2: #202b46;
+  --hairline: #2A3550;
+  --paper: #EDEFF5;
+  --muted: #8993AD;
+  --muted-dim: #616B87;
+  --signal: #E8B34D;
+  --signal-dim: #4a3f24;
+  --positive: #6FCF97;
+  --negative: #EB6F6F;
+  --radius: 14px;
+  --radius-sm: 9px;
+  --base: 17px;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--ink);
+  background-image:
+    radial-gradient(ellipse 900px 500px at 15% -10%, rgba(232,179,77,0.07), transparent 60%),
+    radial-gradient(ellipse 700px 500px at 100% 0%, rgba(110,151,214,0.06), transparent 60%);
+  color: var(--paper);
+  font-family: 'Poppins', -apple-system, sans-serif;
+  font-size: var(--base);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  padding-bottom: 80px;
+}
+.mono { font-family: 'IBM Plex Mono', ui-monospace, monospace; }
+::selection { background: var(--signal); color: #1a1305; }
+
+/* ---------- HEADER ---------- */
+header.top {
+  padding: 28px 20px 22px;
+  max-width: 1180px;
+  margin: 0 auto;
+}
+.eyebrow {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--signal);
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.eyebrow::before {
+  content: "";
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--signal);
+  box-shadow: 0 0 0 4px var(--signal-dim);
+}
+h1.title {
+  font-size: clamp(28px, 4.4vw, 40px);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  margin: 0 0 10px;
+  line-height: 1.12;
+}
+h1.title span { color: var(--muted); font-weight: 500; }
+p.subtitle {
+  font-size: 16px;
+  color: var(--muted);
+  max-width: 680px;
+  margin: 0 0 26px;
+  line-height: 1.6;
+}
+
+/* ---------- MAIN AREA SWITCH (3 areas) ---------- */
+.area-switch {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius);
+  padding: 6px;
+  position: sticky;
+  top: 10px;
+  z-index: 50;
+  backdrop-filter: blur(14px);
+  background: rgba(22,30,46,0.92);
+}
+.area-btn {
+  appearance: none; border: none; cursor: pointer;
+  background: transparent;
+  color: var(--muted);
+  font-family: 'Poppins', sans-serif;
+  font-weight: 600;
+  font-size: 15.5px;
+  padding: 15px 10px;
+  border-radius: var(--radius-sm);
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  transition: background .18s ease, color .18s ease, transform .12s ease;
+  min-height: 56px;
+}
+.area-btn .num {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  color: var(--muted-dim);
+  letter-spacing: 0.08em;
+}
+.area-btn.active {
+  background: var(--signal);
+  color: #1a1305;
+}
+.area-btn.active .num { color: #6b551c; }
+.area-btn:active { transform: scale(0.97); }
+
+main { max-width: 1180px; margin: 0 auto; padding: 22px 20px 0; }
+.area { display: none; animation: fadein .25s ease; }
+.area.active { display: block; }
+@keyframes fadein { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+.area-heading {
+  display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+  margin-bottom: 18px;
+}
+.area-heading h2 { font-size: 22px; font-weight: 700; margin: 0; }
+.area-heading p { color: var(--muted); font-size: 14.5px; margin: 0; }
+
+/* ---------- TABLE TABS (Area 1) ---------- */
+.tab-scroll {
+  display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 14px;
+  scrollbar-width: none; -ms-overflow-style: none;
+}
+.tab-scroll::-webkit-scrollbar { display: none; }
+.tbl-tab, .cmt-tab {
+  appearance: none; border: 1px solid var(--hairline); cursor: pointer;
+  background: var(--surface);
+  color: var(--muted);
+  font-family: 'Poppins', sans-serif;
+  font-weight: 500;
+  font-size: 14.5px;
+  padding: 12px 18px;
+  border-radius: 999px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: all .15s ease;
+  min-height: 44px;
+}
+.tbl-tab.active, .cmt-tab.active {
+  background: var(--paper); color: var(--ink); border-color: var(--paper);
+  font-weight: 600;
+}
+.tbl-tab:active, .cmt-tab:active { transform: scale(0.96); }
+
+.toggle-row { display: flex; align-items: center; justify-content: flex-end; gap: 12px; margin: 0 0 14px; }
+.toggle-label { font-size: 13.5px; color: var(--muted); font-family: 'IBM Plex Mono', monospace; }
+.rs-pct-toggle {
+  display: none;
+  align-items: center; gap: 0;
+  background: var(--surface); border: 1px solid var(--hairline); border-radius: 999px; padding: 4px;
+}
+.rs-pct-toggle.show { display: inline-flex; }
+.rs-pct-toggle button {
+  appearance: none; border: none; cursor: pointer; background: transparent; color: var(--muted);
+  font-family: 'IBM Plex Mono', monospace; font-weight: 500; font-size: 13.5px;
+  padding: 9px 16px; border-radius: 999px; min-height: 40px;
+}
+.rs-pct-toggle button.active { background: var(--signal); color: #1a1305; font-weight: 600; }
+
+/* ---------- TABLE CARD ---------- */
+.table-wrap {
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--surface);
+  margin-bottom: 28px;
+}
+.table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+table.datatable { border-collapse: collapse; width: 100%; min-width: 880px; }
+table.datatable th, table.datatable td {
+  padding: 13px 16px; text-align: right; font-size: 14.5px; white-space: nowrap;
+}
+table.datatable th.rowlabel, table.datatable td.rowlabel {
+  text-align: left; position: sticky; left: 0; z-index: 2;
+  background: var(--surface); min-width: 250px; max-width: 340px; white-space: normal;
+  font-size: 14.5px;
+}
+table.datatable thead th {
+  background: var(--surface-alt);
+  color: var(--paper);
+  font-weight: 600;
+  font-size: 13px;
+  border-bottom: 1px solid var(--hairline);
+  position: sticky; top: 0; z-index: 3;
+}
+table.datatable thead th.rowlabel { z-index: 4; background: var(--surface-alt); }
+table.datatable thead th .sector-head { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+table.datatable thead th .bar { width: 100%; height: 3px; border-radius: 2px; }
+table.datatable tbody td.mono, table.datatable td:not(.rowlabel) { font-family: 'IBM Plex Mono', monospace; color: var(--paper); }
+table.datatable tbody tr { border-bottom: 1px solid var(--hairline); }
+table.datatable tbody tr:last-child { border-bottom: none; }
+table.datatable tbody tr:nth-child(even) td { background: rgba(255,255,255,0.014); }
+table.datatable tbody tr.subtotal td { background: var(--signal-dim); font-weight: 700; }
+table.datatable tbody tr.subtotal td.rowlabel { background: var(--signal-dim); color: var(--signal); }
+table.datatable td.rowlabel .idx { color: var(--muted-dim); font-family: 'IBM Plex Mono', monospace; font-size: 12px; margin-right: 8px; }
+table.datatable td.neg { color: var(--negative); }
+
+/* ---------- AREA 2: ACCORDION ---------- */
+.accordion-group { border: 1px solid var(--hairline); border-radius: var(--radius); margin-bottom: 14px; overflow: hidden; background: var(--surface); }
+.accordion-head {
+  width: 100%; appearance: none; border: none; cursor: pointer; background: var(--surface-alt);
+  color: var(--paper); display: flex; align-items: center; justify-content: space-between;
+  padding: 18px 20px; font-family: 'Poppins', sans-serif; font-weight: 600; font-size: 16.5px;
+  min-height: 56px;
+}
+.accordion-head .count {
+  font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; color: var(--muted); font-weight: 500;
+  background: rgba(255,255,255,0.06); padding: 3px 10px; border-radius: 999px; margin-right: auto; margin-left: 12px;
+}
+.accordion-head .chev { transition: transform .2s ease; color: var(--signal); font-size: 18px; }
+.accordion-head.open .chev { transform: rotate(180deg); }
+.accordion-body { max-height: 0; overflow: hidden; transition: max-height .3s ease; }
+.accordion-body.open { max-height: 4000px; }
+.insight-card { padding: 18px 20px; border-top: 1px solid var(--hairline); }
+.insight-card .il { font-weight: 600; font-size: 15px; color: var(--signal); margin-bottom: 6px; }
+.insight-card .it { font-size: 15px; color: var(--paper); line-height: 1.65; }
+
+/* ---------- AREA 3: SECTOR PROFILE ---------- */
+.profile-nav { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 20px; scrollbar-width: none; }
+.profile-nav::-webkit-scrollbar { display: none; }
+.profile-pill {
+  appearance: none; cursor: pointer; border: 1.5px solid var(--hairline); background: var(--surface);
+  color: var(--paper); font-family: 'Poppins', sans-serif; font-weight: 600; font-size: 14.5px;
+  padding: 13px 20px; border-radius: 999px; white-space: nowrap; flex-shrink: 0; min-height: 48px;
+  display: flex; align-items: center; gap: 9px; transition: all .15s ease;
+}
+.profile-pill::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--pill-color); flex-shrink: 0; }
+.profile-pill.active { background: var(--pill-color); border-color: var(--pill-color); color: #12172440; }
+.profile-pill.active { color: #14131a; }
+
+.profile-card { display: none; }
+.profile-card.active { display: block; animation: fadein .25s ease; }
+
+.profile-hero {
+  border-radius: var(--radius); padding: 26px 24px; margin-bottom: 22px;
+  background: linear-gradient(135deg, var(--surface-alt), var(--surface));
+  border: 1px solid var(--hairline); border-top: 3px solid var(--pc, var(--signal));
+}
+.profile-hero .ref-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; color: var(--muted);
+  background: rgba(255,255,255,0.05); padding: 6px 12px; border-radius: 999px; margin-bottom: 14px;
+}
+.profile-hero .ref-badge::before { content: "●"; color: var(--pc, var(--signal)); font-size: 10px; }
+.profile-hero h3 { font-size: 26px; font-weight: 700; margin: 0 0 18px; }
+
+.stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+@media (max-width: 640px) { .stat-grid { grid-template-columns: repeat(2, 1fr); } }
+.stat-box { background: rgba(255,255,255,0.035); border-radius: var(--radius-sm); padding: 14px 14px; }
+.stat-box .sv { font-family: 'IBM Plex Mono', monospace; font-size: 21px; font-weight: 600; color: var(--paper); }
+.stat-box .sl { font-size: 12px; color: var(--muted); margin-top: 4px; line-height: 1.35; }
+
+.narrative-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+.narrative-block { background: var(--surface); border: 1px solid var(--hairline); border-radius: var(--radius); padding: 20px 22px; }
+.narrative-block h4 {
+  font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--pc, var(--signal));
+  font-family: 'IBM Plex Mono', monospace; font-weight: 500; margin: 0 0 10px;
+}
+.narrative-block p { margin: 0; font-size: 15.5px; line-height: 1.7; color: var(--paper); }
+
+footer { max-width: 1180px; margin: 40px auto 0; padding: 20px; color: var(--muted-dim); font-size: 13px; text-align: center; }
+
+@media (max-width: 560px) {
+  header.top { padding: 20px 16px 16px; }
+  main { padding: 18px 16px 0; }
+  .stat-box .sv { font-size: 18px; }
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="eyebrow">Modelo Financeiro Setorial · R$ 1,0 bi de receita por setor</div>
+  <h1 class="title">Análise Comparativa <span>Setorial</span></h1>
+  <p class="subtitle">Sete setores, uma base de receita comum, indicadores financeiros ancorados em dados reais de empresas de referência. Toque nos setores e nas tabelas para explorar.</p>
+</header>
+
+<div style="max-width:1180px;margin:0 auto;padding:0 20px;">
+  <div class="area-switch">
+    <button class="area-btn active" data-area="tables"><span class="num">01</span>Tabelas Comparativas</button>
+    <button class="area-btn" data-area="summary"><span class="num">02</span>Principais Diferenças</button>
+    <button class="area-btn" data-area="profiles"><span class="num">03</span>Análise por Setor</button>
+  </div>
+</div>
+
+<main>
+  <!-- AREA 1 -->
+  <section class="area active" id="area-tables">
+    <div class="area-heading">
+      <h2>Tabelas Comparativas</h2>
+      <p>Setores em coluna · valores para R$ 1,0 bi de receita líquida</p>
+    </div>
+    <div class="tab-scroll"><button class="tbl-tab active" data-table="indicadores">Indicadores-Chave</button><button class="tbl-tab" data-table="premissas">Premissas-Chave</button><button class="tbl-tab" data-table="alocacao">Alocação de Capital</button><button class="tbl-tab" data-table="dre">DRE</button><button class="tbl-tab" data-table="caixa">Geração de Caixa</button><button class="tbl-tab" data-table="balanco">Balanço</button></div>
+    <div class="toggle-row">
+      <span class="toggle-label">UNIDADE</span>
+      <div class="rs-pct-toggle" id="rsPctToggle">
+        <button class="active" data-unit="rs">R$ milhões</button>
+        <button data-unit="pct">% da receita</button>
+      </div>
+    </div>
+    <div id="tableHost"></div>
+  </section>
+
+  <!-- AREA 2 -->
+  <section class="area" id="area-summary">
+    <div class="area-heading">
+      <h2>Principais Diferenças</h2>
+      <p>Leituras e considerações agrupadas por bloco do modelo</p>
+    </div>
+    <div id="accordionHost"></div>
+  </section>
+
+  <!-- AREA 3 -->
+  <section class="area" id="area-profiles">
+    <div class="area-heading">
+      <h2>Análise por Setor</h2>
+      <p>Perfil, estrutura de custo/capital e especificidades de cada setor</p>
+    </div>
+    <div class="profile-nav"><button class="profile-pill active" data-profile="alimentar" style="--pill-color:#F2C14E">Alimentar</button><button class="profile-pill" data-profile="vestuario" style="--pill-color:#EC7FA0">Vestuário</button><button class="profile-pill" data-profile="healthcare" style="--pill-color:#59D6C4">Healthcare</button><button class="profile-pill" data-profile="industria" style="--pill-color:#6E97D6">Indústria</button><button class="profile-pill" data-profile="agro" style="--pill-color:#8FCB6B">Agronegócio</button><button class="profile-pill" data-profile="eolica" style="--pill-color:#63C6F0">Eólica</button><button class="profile-pill" data-profile="consultoria" style="--pill-color:#B18CE8">Consultoria</button></div>
+    <div id="profileHost"></div>
+  </section>
+</main>
+
+<footer>Modelo ilustrativo com premissas ancoradas em dados públicos reais — ver aba "Metodologia e Fontes" da planilha original para fontes completas.</footer>
+
+<script id="dashboard-data" type="application/json">{"tables": {"indicadores": {"title": "Indicadores-Chave", "rows": [{"label": "Margem EBITDA", "values": {"alimentar": 0.09, "vestuario": 0.18, "healthcare": 0.23, "industria": 0.28, "agro": 0.07, "eolica": 0.8, "consultoria": 0.18}, "comment": null, "unit": "pct"}, {"label": "Margem EBIT", "values": {"alimentar": 0.065, "vestuario": 0.14, "healthcare": 0.16, "industria": 0.2, "agro": 0.055, "eolica": 0.52, "consultoria": 0.155}, "comment": null, "unit": "pct"}, {"label": "Margem Líquida", "values": {"alimentar": 0.0424427397260274, "vestuario": 0.0973721095890411, "healthcare": 0.0807512328767123, "industria": 0.15028098630137, "agro": 0.0284502191780822, "eolica": 0.125926904109589, "consultoria": 0.12321402739726}, "comment": null, "unit": "pct"}, {"label": "Dívida Líquida", "values": {"alimentar": 79.5547945205479, "vestuario": 126.22602739726, "healthcare": 506.917808219178, "industria": 182.479452054795, "agro": 200.969178082192, "eolica": 4245.78082191781, "consultoria": -30.3506849315069}, "comment": null, "unit": "rs"}, {"label": "Dívida Líquida / EBITDA", "values": {"alimentar": 0.883942161339422, "vestuario": 0.701255707762557, "healthcare": 2.20399047051817, "industria": 0.651712328767123, "agro": 2.87098825831702, "eolica": 5.30722602739726, "consultoria": -0.168614916286149}, "comment": "A Eólica exibe o múltiplo mais alto (~5x) — o que pareceria 'muito alavancado' em qualquer outro setor. Mas em project finance, esse nível é normal e considerado seguro, porque a dívida é não-recurso e lastreada em contrato de venda de energia de longo prazo (PPA) — o múltiplo tem que ser lido no contexto do modelo de negócio, não isoladamente. No outro extremo, a Consultoria tem múltiplo NEGATIVO (caixa líquido positivo) — o mesmo perfil de crédito da Accenture na vida real.", "unit": "x"}, {"label": "Dívida / Patrimônio Líquido (D/E)", "values": {"alimentar": 0.818181818181818, "vestuario": 0.538461538461538, "healthcare": 1, "industria": 0.176470588235294, "agro": 0.818181818181818, "eolica": 2.33333333333333, "consultoria": 0.0869565217391304}, "comment": null, "unit": "x"}, {"label": "ROE (Lucro Líquido / Patrimônio Líquido)", "values": {"alimentar": 0.348811708415424, "vestuario": 0.315420736171818, "healthcare": 0.150397754815665, "industria": 0.13097711290727, "agro": 0.107781361495647, "eolica": 0.0688805766608221, "consultoria": 0.545274133708383}, "comment": "Consultoria dispara na frente (ROE ~55%) — o modelo asset-light por excelência: quase sem capital próprio investido, gerando um lucro relevante sobre uma base de equity minúscula. Retalho Alimentar e Vestuário vêm a seguir — também não porque tenham a maior margem, mas porque precisam de pouco capital próprio para operar. Eólica e Agronegócio ficam com ROE baixo apesar de gerarem lucro absoluto relevante, porque a base de capital investido é enorme. Clássica lição de DuPont: margem alta não garante ROE alto se o giro do capital for baixo — e vice-versa.", "unit": "pct"}, {"label": "ROIC (EBIT x (1-CIT) / Capital Investido)", "values": {"alimentar": 0.235046439628483, "vestuario": 0.235823478511682, "healthcare": 0.119198877407833, "industria": 0.118530545971179, "agro": 0.091679748822606, "eolica": 0.0682641729982466, "consultoria": 0.504852203011712}, "comment": "Mesmo padrão do ROE: Consultoria lidera com folga (~50%), seguida por Alimentar e Vestuário — os mais eficientes na conversão de capital investido em retorno operacional. Eólica e Agronegócio, apesar de gerarem EBITDA relevante, diluem o retorno numa base de capital muito maior.", "unit": "pct"}, {"label": "Giro do Ativo (Receita / Ativo Total)", "values": {"alimentar": 2.88880094974278, "vestuario": 1.80024660912454, "healthcare": 0.900234307559502, "industria": 0.713029888650127, "agro": 1.89339904033199, "eolica": 0.163875544381089, "consultoria": 4.00438837081734}, "comment": "Consultoria (~4,0x) assume a liderança do giro de ativo, superando até o Retalho Alimentar (2,9x) — faz sentido, o 'ativo' de uma consultoria são as pessoas, que nem entram no balanço. No outro extremo, Eólica (0,16x) precisa de um ativo gigantesco para cada real de receita. Essa amplitude de ~25x resume visualmente o trade-off central da análise: setores de 'alto giro, margem fina' vs. setores de 'baixo giro, margem altíssima'. Todos podem ser bons negócios, mas exigem estruturas de capital e expectativas de retorno completamente diferentes.", "unit": "x"}, {"label": "Capex / Receita", "values": {"alimentar": 0.025, "vestuario": 0.045, "healthcare": 0.09, "industria": 0.115, "agro": 0.02, "eolica": 0.03, "consultoria": 0.01}, "comment": null, "unit": "pct"}, {"label": "Capex / D&A", "values": {"alimentar": 1, "vestuario": 1.125, "healthcare": 1.28571428571429, "industria": 1.4375, "agro": 1.33333333333333, "eolica": 0.107142857142857, "consultoria": 0.4}, "comment": "Abaixo de 1,0x na Eólica: o capex anual é MENOR que a depreciação contábil — sinal de um ativo maduro que já passou pela fase de construção pesada e agora só exige manutenção, consistente com a tese de 'EBITDA enorme, manutenção pequena'.", "unit": "x"}, {"label": "Ciclo de Conversão de Caixa (dias)", "values": {"alimentar": -25, "vestuario": 60, "healthcare": 35, "industria": 50, "agro": 65, "eolica": 0, "consultoria": 21}, "comment": "Retalho Alimentar tem CCC NEGATIVO (-25 dias) — recebe e ainda usa o prazo do fornecedor antes de precisar pagá-lo, o oposto de Vestuário (60 dias) e Agronegócio (65 dias), que financiam o ciclo operacional com capital próprio/bancário por mais tempo.", "unit": "days"}]}, "premissas": {"title": "Premissas-Chave", "rows": [{"label": "Margem EBITDA (calculada)", "values": {"alimentar": 0.09, "vestuario": 0.18, "healthcare": 0.23, "industria": 0.28, "agro": 0.07, "eolica": 0.8, "consultoria": 0.18}, "comment": "Amplitude enorme: de 7% (Agronegócio, modelo de trading de alto volume/margem mínima, aqui já com um mix ligeiramente mais favorável de processamento) a 80% (Energia Eólica, ativo já construído com custo de O&M muito baixo). Alimentar (9%) e Vestuário (18%) são varejo mas com dinâmicas de margem opostas; Healthcare (23%), Consultoria (18%) e Indústria (28%, nível de operador líder de custo) ficam no meio — mas repare que Consultoria chega à mesma margem de Vestuário com uma estrutura de custo radicalmente diferente (quase tudo é gente, não mercadoria).", "unit": "pct"}, {"label": "CMV / CPV (% da receita)", "values": {"alimentar": 0.76, "vestuario": 0.42, "healthcare": 0.3, "industria": 0.48, "agro": 0.88, "eolica": 0.1, "consultoria": 0.05}, "comment": "Agronegócio (88%) e Alimentar (76%) são negócios 'de revenda/commodity', onde quase toda a receita vira custo direto. Eólica (10%) é o oposto: o custo variável de gerar energia é mínimo porque o investimento já foi feito no capex inicial. Consultoria (5%) é o mínimo do grupo — nesta linha só entram custos diretos NÃO relacionados a pessoal (subcontratados, licenças repassadas, despesas de viagem faturáveis); o custo real de entregar o serviço está todo na linha de Pessoal abaixo, para não misturar mão-de-obra com 'custo de mercadoria'.", "unit": "pct"}, {"label": "Custos com Pessoal (% da receita)", "values": {"alimentar": 0.09, "vestuario": 0.2, "healthcare": 0.32, "industria": 0.12, "agro": 0.03, "eolica": 0.03, "consultoria": 0.71}, "comment": "Consultoria (71%) é, disparado, o setor mais dependente de gente — é literalmente o produto que vende (consultores faturáveis por hora/projeto, sem CMV relevante). Healthcare (32%) também depende muito de mão-de-obra qualificada (médicos/enfermagem), mas numa proporção bem menor. Agronegócio e Eólica (~2,5-3%) são setores de capital, não de gente — poucas pessoas operam ativos de grande porte.", "unit": "pct"}, {"label": "Outros Custos e Despesas Operacionais (% da receita)", "values": {"alimentar": 0.06, "vestuario": 0.2, "healthcare": 0.15, "industria": 0.12, "agro": 0.02, "eolica": 0.07, "consultoria": 0.06}, "comment": "Vestuário (20%) carrega a maior carga de despesas comerciais/estrutura de loja (marketing, aluguéis, logística omnichannel).", "unit": "pct"}, {"label": "Depreciação e Amortização (% da receita)", "values": {"alimentar": 0.025, "vestuario": 0.04, "healthcare": 0.07, "industria": 0.08, "agro": 0.015, "eolica": 0.28, "consultoria": 0.025}, "comment": "Eólica (28%) consome quase 1/3 da receita em D&A — reflexo direto do ativo imobilizado gigantesco por trás de cada MW instalado. Nos demais setores, D&A é marginal (1,5%-8%).", "unit": "pct"}, {"label": "Capex de Manutenção/Crescimento (% da receita)", "values": {"alimentar": 0.025, "vestuario": 0.045, "healthcare": 0.09, "industria": 0.115, "agro": 0.02, "eolica": 0.03, "consultoria": 0.01}, "comment": "Indústria (11,5%) e Healthcare (9%) exigem reinvestimento contínuo pesado. A Vidrala (fabricante de embalagens de vidro) investe de facto 11-12% da receita todos os anos em fornos e linhas de produção — valor real usado para calibrar esta premissa. Consultoria (1%) é o oposto absoluto — a Accenture investe apenas ~0,86% da receita em capex (escritórios/TI), porque o 'ativo' do negócio são as pessoas, não equipamento. Eólica, apesar de ser o setor 'mais capital intensivo' em termos de ativo total, tem o capex ANUAL mais baixo entre os setores industriais (3%) — o grosso do investimento já foi feito no passado; a manutenção corrente é barata.", "unit": "pct"}, {"label": "Ativo Imobilizado Líquido (% da receita)", "values": {"alimentar": 0.25, "vestuario": 0.35, "healthcare": 0.9, "industria": 1.2, "agro": 0.3, "eolica": 6, "consultoria": 0.06}, "comment": "A métrica mais reveladora da 'intensidade de capital real': Eólica precisa de 6x a receita anual em ativo fixo para operar; Consultoria precisa de apenas 6% da receita (escritórios/TI, quase nada). Essa é a essência do contraste 'alto giro vs. baixo giro' do setor — só que agora com dois extremos: capital físico (Eólica) vs. capital humano (Consultoria).", "unit": "pct"}, {"label": "Caixa Operacional Mínimo (% da receita)", "values": {"alimentar": 0.02, "vestuario": 0.04, "healthcare": 0.03, "industria": 0.02, "agro": 0.015, "eolica": 0.02, "consultoria": 0.05}, "comment": null, "unit": "pct"}, {"label": "Dias de Recebíveis (AR Days)", "values": {"alimentar": 5, "vestuario": 10, "healthcare": 60, "industria": 45, "agro": 25, "eolica": 30, "consultoria": 51}, "comment": "Healthcare (60 dias) é o setor mais lento a receber — depende do ciclo de faturamento a planos de saúde/operadoras. Alimentar (5 dias) recebe quase à vista (cartão/dinheiro).", "unit": "days"}, {"label": "Dias de Estoque (Inventory Days)", "values": {"alimentar": 30, "vestuario": 120, "healthcare": 20, "industria": 45, "agro": 60, "eolica": 0, "consultoria": 0}, "comment": "Vestuário (120 dias) tem o estoque mais pesado — natureza sazonal/moda exige carregar coleções. Eólica não tem estoque de produto (vende energia, não um bem físico armazenável).", "unit": "days"}, {"label": "Dias de Fornecedores (AP Days)", "values": {"alimentar": 60, "vestuario": 70, "healthcare": 45, "industria": 40, "agro": 20, "eolica": 30, "consultoria": 30}, "comment": "Vestuário (70) e Alimentar (60) têm o maior poder de negociação com fornecedores — típico de varejo com escala. É esse prazo longo que torna o capital de giro do Alimentar estruturalmente negativo (ver NWC), financiando parte da operação com dinheiro do fornecedor, não do acionista/banco.", "unit": "days"}, {"label": "Patrimônio Líquido (% do Capital Investido) — Equity", "values": {"alimentar": 0.55, "vestuario": 0.65, "healthcare": 0.5, "industria": 0.85, "agro": 0.55, "eolica": 0.3, "consultoria": 0.92}, "comment": "Consultoria (92% equity) é o setor menos alavancado do grupo — a Accenture opera com caixa líquido positivo, sem necessidade prática de dívida. Vestuário (65%) e Indústria (85%) também estão calibrados com dados reais: Inditex tem caixa líquido positivo, e a Vidrala mantém Dívida Líquida/EBITDA de apenas 0,6x mesmo investindo pesado em capex. Eólica é o mais alavancado (30% equity / 70% dívida) — estrutura clássica de project finance, em que o ativo com fluxo de caixa contratado (PPA) suporta grande volume de dívida não-recurso barata.", "unit": "pct"}, {"label": "Dívida Total (% do Capital Investido) — Debt", "values": {"alimentar": 0.45, "vestuario": 0.35, "healthcare": 0.5, "industria": 0.15, "agro": 0.45, "eolica": 0.7, "consultoria": 0.08}, "comment": null, "unit": "pct"}, {"label": "Custo Médio da Dívida (taxa anual)", "values": {"alimentar": 0.12, "vestuario": 0.11, "healthcare": 0.11, "industria": 0.06, "agro": 0.09, "eolica": 0.085, "consultoria": 0.05}, "comment": "Consultoria (5%) e Eólica (8,5%) pagam as taxas mais baixas — por razões opostas: a Consultoria (Accenture) mal usa dívida, dado o perfil de crédito impecável; a Eólica usa MUITA dívida, mas sênior e garantida por contrato de longo prazo (PPA), historicamente barata. Indústria (6%) também está calibrada com dado real (Vidrala, perfil quase investment-grade). Agronegócio (9%) reflete um custo mais moderado, típico de uma trading de commodities com acesso a crédito garantido por estoque físico, mas ainda mais caro que o de um industrial com colateral de planta/maquinário.", "unit": "pct"}, {"label": "Amortização Anual da Dívida (% do saldo) — referência informativa", "values": {"alimentar": 0.1, "vestuario": 0.12, "healthcare": 0.08, "industria": 0.06, "agro": 0.06, "eolica": 0.05, "consultoria": 0.1}, "comment": "Linha informativa apenas — NÃO é deduzida na Seção 5 (Geração de Caixa). O total de caixa 'para dividendos e amortização de dívida' é apresentado antes dessa alocação, para que o usuário decida a divisão entre pagar dívida e distribuir dividendos.", "unit": "pct"}, {"label": "Alíquota de IR/CSLL (CIT)", "values": {"alimentar": 0.2, "vestuario": 0.2, "healthcare": 0.2, "industria": 0.2, "agro": 0.2, "eolica": 0.2, "consultoria": 0.2}, "comment": "20% aplicado uniformemente conforme solicitado. Nota: a carga tributária efetiva combinada no Brasil (IRPJ + adicional + CSLL) para a maioria das empresas gira em torno de 34% — ajuste esta linha se quiser refletir a realidade brasileira integral (ver aba Metodologia).", "unit": "pct"}, {"label": "Crescimento Anual da Receita (efeito sobre Δ Capital de Giro)", "values": {"alimentar": 0.04, "vestuario": 0.05, "healthcare": 0.06, "industria": 0.03, "agro": 0.03, "eolica": 0.02, "consultoria": 0.06}, "comment": "Usado apenas para estimar o efeito-caixa da variação do capital de giro na Seção 5 (não é uma projeção de crescimento do setor).", "unit": "pct"}]}, "alocacao": {"title": "Alocação de Capital (R$ milhões)", "rows": [{"label": "Ativo Imobilizado Líquido", "values": {"alimentar": 250, "vestuario": 350, "healthcare": 900, "industria": 1200, "agro": 300, "eolica": 6000, "consultoria": 60}, "comment": null, "unit": "rs"}, {"label": "(+) Capital de Giro Líquido (NWC = AR + Estoque − Fornecedores)", "values": {"alimentar": -48.7671232876712, "vestuario": 84.9315068493151, "healthcare": 143.835616438356, "industria": 129.86301369863, "agro": 164.931506849315, "eolica": 73.972602739726, "consultoria": 135.616438356164}, "comment": "Único setor com NWC NEGATIVO: Retalho Alimentar. Isso significa que o crescimento do negócio LIBERA caixa (fornecedores financiam o giro) em vez de consumi-lo — o oposto do padrão de Vestuário, Healthcare e Indústria, cujo crescimento exige mais capital de giro próprio/bancário.", "unit": "rs"}, {"label": "(+) Caixa Operacional", "values": {"alimentar": 20, "vestuario": 40, "healthcare": 30, "industria": 20, "agro": 15, "eolica": 20, "consultoria": 50}, "comment": null, "unit": "rs"}, {"label": "CAPITAL INVESTIDO TOTAL", "values": {"alimentar": 221.232876712329, "vestuario": 474.931506849315, "healthcare": 1073.83561643836, "industria": 1349.86301369863, "agro": 479.931506849315, "eolica": 6093.97260273973, "consultoria": 245.616438356164}, "comment": "Alimentar continua sendo o setor que exige MENOS capital para gerar R$1bi de receita — mesmo tendo mais ativo fixo que a Consultoria, o capital de giro negativo (fornecedores financiando a operação) mais que compensa. A Consultoria tem o MENOR ativo fixo de todos (só 6% da receita), mas o seu Capital Investido total não é o menor porque as contas a receber (51 dias, sem nenhum fornecedor para compensar) pesam mais do que parece à primeira vista — uma lição importante: 'negócio asset-light' não é sinônimo automático de 'negócio sem necessidade de capital de giro'.", "unit": "rs"}, {"label": "Patrimônio Líquido (Equity)", "values": {"alimentar": 121.678082191781, "vestuario": 308.705479452055, "healthcare": 536.917808219178, "industria": 1147.38356164384, "agro": 263.962328767123, "eolica": 1828.19178082192, "consultoria": 225.967123287671}, "comment": null, "unit": "rs"}, {"label": "Dívida Total (Debt)", "values": {"alimentar": 99.5547945205479, "vestuario": 166.22602739726, "healthcare": 536.917808219178, "industria": 202.479452054795, "agro": 215.969178082192, "eolica": 4265.78082191781, "consultoria": 19.6493150684931}, "comment": "Em R$ absolutos, a dívida da Eólica é ordens de grandeza maior que a dos demais setores — mesmo com a mesma receita de R$1bi — porque financia um ativo físico muito maior.", "unit": "rs"}]}, "dre": {"title": "Demonstração de Resultados (DRE)", "rows": [{"label": "Receita Líquida", "values": {"alimentar": 1000, "vestuario": 1000, "healthcare": 1000, "industria": 1000, "agro": 1000, "eolica": 1000, "consultoria": 1000}, "comment": null, "unit": "rs", "pct_values": {"alimentar": 1, "vestuario": 1, "healthcare": 1, "industria": 1, "agro": 1, "eolica": 1, "consultoria": 1}}, {"label": "(-) CMV / CPV", "values": {"alimentar": -760, "vestuario": -420, "healthcare": -300, "industria": -480, "agro": -880, "eolica": -100, "consultoria": -50}, "comment": null, "unit": "rs", "pct_values": {"alimentar": -0.76, "vestuario": -0.42, "healthcare": -0.3, "industria": -0.48, "agro": -0.88, "eolica": -0.1, "consultoria": -0.05}}, {"label": "(-) Custos com Pessoal", "values": {"alimentar": -90, "vestuario": -200, "healthcare": -320, "industria": -120, "agro": -30, "eolica": -30, "consultoria": -710}, "comment": null, "unit": "rs", "pct_values": {"alimentar": -0.09, "vestuario": -0.2, "healthcare": -0.32, "industria": -0.12, "agro": -0.03, "eolica": -0.03, "consultoria": -0.71}}, {"label": "(-) Outros Custos e Despesas Operacionais", "values": {"alimentar": -60, "vestuario": -200, "healthcare": -150, "industria": -120, "agro": -20, "eolica": -70, "consultoria": -60}, "comment": null, "unit": "rs", "pct_values": {"alimentar": -0.06, "vestuario": -0.2, "healthcare": -0.15, "industria": -0.12, "agro": -0.02, "eolica": -0.07, "consultoria": -0.06}}, {"label": "EBITDA", "values": {"alimentar": 90, "vestuario": 180, "healthcare": 230, "industria": 280, "agro": 70, "eolica": 800, "consultoria": 180}, "comment": "Em valor absoluto, a Eólica gera 8-9x mais EBITDA que o Agronegócio com a mesma receita — mas isso não significa que seja 8-9x 'melhor negócio' (ver ROIC/ROE na Seção 1, onde o quadro se inverte parcialmente).", "unit": "rs", "pct_values": {"alimentar": 0.09, "vestuario": 0.18, "healthcare": 0.23, "industria": 0.28, "agro": 0.07, "eolica": 0.8, "consultoria": 0.18}}, {"label": "(-) Depreciação e Amortização", "values": {"alimentar": -25, "vestuario": -40, "healthcare": -70, "industria": -80, "agro": -15, "eolica": -280, "consultoria": -25}, "comment": null, "unit": "rs", "pct_values": {"alimentar": -0.025, "vestuario": -0.04, "healthcare": -0.07, "industria": -0.08, "agro": -0.015, "eolica": -0.28, "consultoria": -0.025}}, {"label": "EBIT", "values": {"alimentar": 65, "vestuario": 140, "healthcare": 160, "industria": 200, "agro": 55, "eolica": 520, "consultoria": 155}, "comment": "A Eólica perde quase 1/3 do EBITDA para D&A; os demais setores perdem uma fatia pequena. É por isso que 'olhar só para EBITDA' é enganoso para comparar setores de capital muito diferente.", "unit": "rs", "pct_values": {"alimentar": 0.065, "vestuario": 0.14, "healthcare": 0.16, "industria": 0.2, "agro": 0.055, "eolica": 0.52, "consultoria": 0.155}}, {"label": "(-) Despesas Financeiras Líquidas (Dívida Total x Custo da Dívida)", "values": {"alimentar": -11.9465753424658, "vestuario": -18.2848630136986, "healthcare": -59.0609589041096, "industria": -12.1487671232877, "agro": -19.4372260273973, "eolica": -362.591369863014, "consultoria": -0.982465753424657}, "comment": "A conta de juros da Eólica, em R$, é a maior de todas — reflexo do volume de dívida, não da taxa (que é a mais barata do grupo).", "unit": "rs", "pct_values": {"alimentar": -0.0119465753424658, "vestuario": -0.0182848630136986, "healthcare": -0.0590609589041096, "industria": -0.0121487671232877, "agro": -0.0194372260273973, "eolica": -0.362591369863014, "consultoria": -0.000982465753424657}}, {"label": "EBT (Lucro Antes de Impostos)", "values": {"alimentar": 53.0534246575343, "vestuario": 121.715136986301, "healthcare": 100.93904109589, "industria": 187.851232876712, "agro": 35.5627739726027, "eolica": 157.408630136986, "consultoria": 154.017534246575}, "comment": null, "unit": "rs", "pct_values": {"alimentar": 0.0530534246575343, "vestuario": 0.121715136986301, "healthcare": 0.10093904109589, "industria": 0.187851232876712, "agro": 0.0355627739726027, "eolica": 0.157408630136986, "consultoria": 0.154017534246575}}, {"label": "(-) IR/CSLL (20%)", "values": {"alimentar": -10.6106849315069, "vestuario": -24.3430273972603, "healthcare": -20.1878082191781, "industria": -37.5702465753425, "agro": -7.11255479452055, "eolica": -31.4817260273972, "consultoria": -30.8035068493151}, "comment": null, "unit": "rs", "pct_values": {"alimentar": -0.0106106849315069, "vestuario": -0.0243430273972603, "healthcare": -0.0201878082191781, "industria": -0.0375702465753425, "agro": -0.00711255479452055, "eolica": -0.0314817260273972, "consultoria": -0.0308035068493151}}, {"label": "LUCRO LÍQUIDO", "values": {"alimentar": 42.4427397260274, "vestuario": 97.3721095890411, "healthcare": 80.7512328767123, "industria": 150.28098630137, "agro": 28.4502191780822, "eolica": 125.926904109589, "consultoria": 123.21402739726}, "comment": "Depois de D&A e juros, o Agronegócio segue com a menor margem líquida do grupo (~2,8%) — coerente com o padrão real das grandes tradings (ADM/Bunge, margem líquida ~2%). A Eólica mantém a melhor margem líquida do grupo mesmo após a pesada carga de D&A e juros.", "unit": "rs", "pct_values": {"alimentar": 0.0424427397260274, "vestuario": 0.0973721095890411, "healthcare": 0.0807512328767123, "industria": 0.15028098630137, "agro": 0.0284502191780822, "eolica": 0.125926904109589, "consultoria": 0.12321402739726}}]}, "caixa": {"title": "Geração de Caixa", "rows": [{"label": "EBITDA", "values": {"alimentar": 90, "vestuario": 180, "healthcare": 230, "industria": 280, "agro": 70, "eolica": 800, "consultoria": 180}, "comment": null, "unit": "rs", "pct_values": {"alimentar": 0.09, "vestuario": 0.18, "healthcare": 0.23, "industria": 0.28, "agro": 0.07, "eolica": 0.8, "consultoria": 0.18}}, {"label": "(-) Capex", "values": {"alimentar": -25, "vestuario": -45, "healthcare": -90, "industria": -115, "agro": -20, "eolica": -30, "consultoria": -10}, "comment": null, "unit": "rs", "pct_values": {"alimentar": -0.025, "vestuario": -0.045, "healthcare": -0.09, "industria": -0.115, "agro": -0.02, "eolica": -0.03, "consultoria": -0.01}}, {"label": "(+/-) Variação de Capital de Giro", "values": {"alimentar": 1.95068493150685, "vestuario": -4.24657534246575, "healthcare": -8.63013698630137, "industria": -3.8958904109589, "agro": -4.94794520547945, "eolica": -1.47945205479452, "consultoria": -8.13698630136986}, "comment": "Retalho Alimentar é o ÚNICO setor em que crescer GERA caixa via capital de giro (porque o NWC é negativo) — todos os outros consomem caixa para crescer.", "unit": "rs", "pct_values": {"alimentar": 0.00195068493150685, "vestuario": -0.00424657534246575, "healthcare": -0.00863013698630137, "industria": -0.0038958904109589, "agro": -0.00494794520547945, "eolica": -0.00147945205479452, "consultoria": -0.00813698630136986}}, {"label": "(-) Juros Pagos", "values": {"alimentar": -11.9465753424658, "vestuario": -18.2848630136986, "healthcare": -59.0609589041096, "industria": -12.1487671232877, "agro": -19.4372260273973, "eolica": -362.591369863014, "consultoria": -0.982465753424657}, "comment": null, "unit": "rs", "pct_values": {"alimentar": -0.0119465753424658, "vestuario": -0.0182848630136986, "healthcare": -0.0590609589041096, "industria": -0.0121487671232877, "agro": -0.0194372260273973, "eolica": -0.362591369863014, "consultoria": -0.000982465753424657}}, {"label": "(-) Impostos Pagos", "values": {"alimentar": -10.6106849315069, "vestuario": -24.3430273972603, "healthcare": -20.1878082191781, "industria": -37.5702465753425, "agro": -7.11255479452055, "eolica": -31.4817260273972, "consultoria": -30.8035068493151}, "comment": null, "unit": "rs", "pct_values": {"alimentar": -0.0106106849315069, "vestuario": -0.0243430273972603, "healthcare": -0.0201878082191781, "industria": -0.0375702465753425, "agro": -0.00711255479452055, "eolica": -0.0314817260273972, "consultoria": -0.0308035068493151}}, {"label": "CAIXA PARA DIVIDENDOS E AMORTIZAÇÃO DE DÍVIDA", "values": {"alimentar": 44.3934246575342, "vestuario": 88.1255342465753, "healthcare": 52.121095890411, "industria": 111.385095890411, "agro": 18.5022739726027, "eolica": 374.447452054794, "consultoria": 130.07704109589}, "comment": "Este total já inclui os juros pagos, mas NÃO deduz amortização de dívida — representa o caixa operacional disponível para o CFO alocar entre pagar principal da dívida e distribuir dividendos, conforme a política financeira e o calendário de vencimentos de cada empresa. Todos os 7 setores apresentam valor positivo nesta fotografia.", "unit": "rs", "pct_values": {"alimentar": 0.0443934246575342, "vestuario": 0.0881255342465753, "healthcare": 0.052121095890411, "industria": 0.111385095890411, "agro": 0.0185022739726027, "eolica": 0.374447452054794, "consultoria": 0.13007704109589}}, {"label": "% de Geração sobre o EBITDA", "values": {"alimentar": 0.493260273972603, "vestuario": 0.489586301369863, "healthcare": 0.226613460393091, "industria": 0.397803913894325, "agro": 0.264318199608611, "eolica": 0.468059315068493, "consultoria": 0.722650228310502}, "comment": "Mostra qual fatia do EBITDA efetivamente 'sobra' para dívida e dividendos depois de capex, capital de giro, juros e impostos. Consultoria converte a maior fatia de todas (~72%) — capex quase inexistente e pouquíssima dívida. Alimentar e Vestuário vêm em seguida (~49%). Healthcare converte a menor fatia (~23%) — alto capex (9% da receita) e recebíveis longos absorvem a maior parte do EBITDA gerado. Indústria converte ~40% — checável contra a Vidrala real, que gera FCF de ~45% do EBITDA investindo pesado em capex mas quase sem dívida; a diferença residual vem sobretudo do IR/CSLL pleno de 20% que o modelo deduz sobre o EBT, que pode ser mais leve na prática por incentivos fiscais/depreciação acelerada. Agronegócio (~26%) segue sendo o mais apertado entre os setores tradicionais, coerente com o padrão de margem fina do setor. É uma leitura mais realista de 'qualidade do EBITDA' do que a margem EBITDA isolada — a Eólica, apesar da margem de 80%, converte só ~47% dela em caixa livre, porque juros e capex (ainda que baixos em % de receita) pesam sobre uma base de EBITDA muito maior.", "unit": "pct"}]}, "balanco": {"title": "Balanço Simplificado", "rows": [{"label": "Caixa e Equivalentes", "values": {"alimentar": 20, "vestuario": 40, "healthcare": 30, "industria": 20, "agro": 15, "eolica": 20, "consultoria": 50}, "comment": null, "unit": "rs", "pct_values": {"alimentar": 0.02, "vestuario": 0.04, "healthcare": 0.03, "industria": 0.02, "agro": 0.015, "eolica": 0.02, "consultoria": 0.05}}, {"label": "Contas a Receber", "values": {"alimentar": 13.6986301369863, "vestuario": 27.3972602739726, "healthcare": 164.383561643836, "industria": 123.287671232877, "agro": 68.4931506849315, "eolica": 82.1917808219178, "consultoria": 139.72602739726}, "comment": null, "unit": "rs", "pct_values": {"alimentar": 0.0136986301369863, "vestuario": 0.0273972602739726, "healthcare": 0.164383561643836, "industria": 0.123287671232877, "agro": 0.0684931506849315, "eolica": 0.0821917808219178, "consultoria": 0.13972602739726}}, {"label": "Estoques", "values": {"alimentar": 62.4657534246575, "vestuario": 138.082191780822, "healthcare": 16.4383561643836, "industria": 59.1780821917808, "agro": 144.657534246575, "eolica": 0, "consultoria": 0}, "comment": null, "unit": "rs", "pct_values": {"alimentar": 0.0624657534246575, "vestuario": 0.138082191780822, "healthcare": 0.0164383561643836, "industria": 0.0591780821917808, "agro": 0.144657534246575, "eolica": 0, "consultoria": 0}}, {"label": "Ativo Circulante", "values": {"alimentar": 96.1643835616438, "vestuario": 205.479452054795, "healthcare": 210.821917808219, "industria": 202.465753424658, "agro": 228.150684931507, "eolica": 102.191780821918, "consultoria": 189.72602739726}, "comment": null, "unit": "rs", "pct_values": {"alimentar": 0.0961643835616438, "vestuario": 0.205479452054795, "healthcare": 0.210821917808219, "industria": 0.202465753424658, "agro": 0.228150684931507, "eolica": 0.102191780821918, "consultoria": 0.18972602739726}}, {"label": "Ativo Imobilizado Líquido", "values": {"alimentar": 250, "vestuario": 350, "healthcare": 900, "industria": 1200, "agro": 300, "eolica": 6000, "consultoria": 60}, "comment": null, "unit": "rs", "pct_values": {"alimentar": 0.25, "vestuario": 0.35, "healthcare": 0.9, "industria": 1.2, "agro": 0.3, "eolica": 6, "consultoria": 0.06}}, {"label": "ATIVO TOTAL", "values": {"alimentar": 346.164383561644, "vestuario": 555.479452054795, "healthcare": 1110.82191780822, "industria": 1402.46575342466, "agro": 528.150684931507, "eolica": 6102.19178082192, "consultoria": 249.72602739726}, "comment": "O Ativo Imobilizado domina o balanço de Eólica, Indústria e Healthcare; em Alimentar e Agronegócio, é o capital de giro (ou a ausência dele) que mais explica o tamanho do balanço. Na Consultoria, o balanço é dominado por Contas a Receber — praticamente não há ativo fixo nem estoque, só gente e dinheiro a receber dos clientes.", "unit": "rs", "pct_values": {"alimentar": 0.346164383561644, "vestuario": 0.555479452054795, "healthcare": 1.11082191780822, "industria": 1.40246575342466, "agro": 0.528150684931507, "eolica": 6.10219178082192, "consultoria": 0.24972602739726}}, {"label": "Fornecedores", "values": {"alimentar": 124.931506849315, "vestuario": 80.5479452054795, "healthcare": 36.986301369863, "industria": 52.6027397260274, "agro": 48.2191780821918, "eolica": 8.21917808219178, "consultoria": 4.10958904109589}, "comment": null, "unit": "rs", "pct_values": {"alimentar": 0.124931506849315, "vestuario": 0.0805479452054795, "healthcare": 0.036986301369863, "industria": 0.0526027397260274, "agro": 0.0482191780821918, "eolica": 0.00821917808219178, "consultoria": 0.00410958904109589}}, {"label": "Dívida Total", "values": {"alimentar": 99.5547945205479, "vestuario": 166.22602739726, "healthcare": 536.917808219178, "industria": 202.479452054795, "agro": 215.969178082192, "eolica": 4265.78082191781, "consultoria": 19.6493150684931}, "comment": null, "unit": "rs", "pct_values": {"alimentar": 0.0995547945205479, "vestuario": 0.16622602739726, "healthcare": 0.536917808219178, "industria": 0.202479452054795, "agro": 0.215969178082192, "eolica": 4.26578082191781, "consultoria": 0.0196493150684931}}, {"label": "Patrimônio Líquido", "values": {"alimentar": 121.678082191781, "vestuario": 308.705479452055, "healthcare": 536.917808219178, "industria": 1147.38356164384, "agro": 263.962328767123, "eolica": 1828.19178082192, "consultoria": 225.967123287671}, "comment": null, "unit": "rs", "pct_values": {"alimentar": 0.121678082191781, "vestuario": 0.308705479452055, "healthcare": 0.536917808219178, "industria": 1.14738356164384, "agro": 0.263962328767123, "eolica": 1.82819178082192, "consultoria": 0.225967123287671}}, {"label": "PASSIVO + PATRIMÔNIO LÍQUIDO TOTAL", "values": {"alimentar": 346.164383561644, "vestuario": 555.479452054795, "healthcare": 1110.82191780822, "industria": 1402.46575342466, "agro": 528.150684931507, "eolica": 6102.19178082192, "consultoria": 249.72602739726}, "comment": null, "unit": "rs"}, {"label": "Verificação (Ativo Total − Passivo/PL Total, deve ser zero)", "values": {"alimentar": 0, "vestuario": 0, "healthcare": 0, "industria": 0, "agro": 0, "eolica": 0, "consultoria": 0}, "comment": null, "unit": "rs"}]}}, "comments": [{"key": "indicadores", "title": "Indicadores-Chave", "items": [{"label": "Dívida Líquida / EBITDA", "text": "A Eólica exibe o múltiplo mais alto (~5x) — o que pareceria 'muito alavancado' em qualquer outro setor. Mas em project finance, esse nível é normal e considerado seguro, porque a dívida é não-recurso e lastreada em contrato de venda de energia de longo prazo (PPA) — o múltiplo tem que ser lido no contexto do modelo de negócio, não isoladamente. No outro extremo, a Consultoria tem múltiplo NEGATIVO (caixa líquido positivo) — o mesmo perfil de crédito da Accenture na vida real."}, {"label": "ROE (Lucro Líquido / Patrimônio Líquido)", "text": "Consultoria dispara na frente (ROE ~55%) — o modelo asset-light por excelência: quase sem capital próprio investido, gerando um lucro relevante sobre uma base de equity minúscula. Retalho Alimentar e Vestuário vêm a seguir — também não porque tenham a maior margem, mas porque precisam de pouco capital próprio para operar. Eólica e Agronegócio ficam com ROE baixo apesar de gerarem lucro absoluto relevante, porque a base de capital investido é enorme. Clássica lição de DuPont: margem alta não garante ROE alto se o giro do capital for baixo — e vice-versa."}, {"label": "ROIC (EBIT x (1-CIT) / Capital Investido)", "text": "Mesmo padrão do ROE: Consultoria lidera com folga (~50%), seguida por Alimentar e Vestuário — os mais eficientes na conversão de capital investido em retorno operacional. Eólica e Agronegócio, apesar de gerarem EBITDA relevante, diluem o retorno numa base de capital muito maior."}, {"label": "Giro do Ativo (Receita / Ativo Total)", "text": "Consultoria (~4,0x) assume a liderança do giro de ativo, superando até o Retalho Alimentar (2,9x) — faz sentido, o 'ativo' de uma consultoria são as pessoas, que nem entram no balanço. No outro extremo, Eólica (0,16x) precisa de um ativo gigantesco para cada real de receita. Essa amplitude de ~25x resume visualmente o trade-off central da análise: setores de 'alto giro, margem fina' vs. setores de 'baixo giro, margem altíssima'. Todos podem ser bons negócios, mas exigem estruturas de capital e expectativas de retorno completamente diferentes."}, {"label": "Capex / D&A", "text": "Abaixo de 1,0x na Eólica: o capex anual é MENOR que a depreciação contábil — sinal de um ativo maduro que já passou pela fase de construção pesada e agora só exige manutenção, consistente com a tese de 'EBITDA enorme, manutenção pequena'."}, {"label": "Ciclo de Conversão de Caixa (dias)", "text": "Retalho Alimentar tem CCC NEGATIVO (-25 dias) — recebe e ainda usa o prazo do fornecedor antes de precisar pagá-lo, o oposto de Vestuário (60 dias) e Agronegócio (65 dias), que financiam o ciclo operacional com capital próprio/bancário por mais tempo."}]}, {"key": "premissas", "title": "Premissas-Chave", "items": [{"label": "Margem EBITDA (calculada)", "text": "Amplitude enorme: de 7% (Agronegócio, modelo de trading de alto volume/margem mínima, aqui já com um mix ligeiramente mais favorável de processamento) a 80% (Energia Eólica, ativo já construído com custo de O&M muito baixo). Alimentar (9%) e Vestuário (18%) são varejo mas com dinâmicas de margem opostas; Healthcare (23%), Consultoria (18%) e Indústria (28%, nível de operador líder de custo) ficam no meio — mas repare que Consultoria chega à mesma margem de Vestuário com uma estrutura de custo radicalmente diferente (quase tudo é gente, não mercadoria)."}, {"label": "CMV / CPV (% da receita)", "text": "Agronegócio (88%) e Alimentar (76%) são negócios 'de revenda/commodity', onde quase toda a receita vira custo direto. Eólica (10%) é o oposto: o custo variável de gerar energia é mínimo porque o investimento já foi feito no capex inicial. Consultoria (5%) é o mínimo do grupo — nesta linha só entram custos diretos NÃO relacionados a pessoal (subcontratados, licenças repassadas, despesas de viagem faturáveis); o custo real de entregar o serviço está todo na linha de Pessoal abaixo, para não misturar mão-de-obra com 'custo de mercadoria'."}, {"label": "Custos com Pessoal (% da receita)", "text": "Consultoria (71%) é, disparado, o setor mais dependente de gente — é literalmente o produto que vende (consultores faturáveis por hora/projeto, sem CMV relevante). Healthcare (32%) também depende muito de mão-de-obra qualificada (médicos/enfermagem), mas numa proporção bem menor. Agronegócio e Eólica (~2,5-3%) são setores de capital, não de gente — poucas pessoas operam ativos de grande porte."}, {"label": "Outros Custos e Despesas Operacionais (% da receita)", "text": "Vestuário (20%) carrega a maior carga de despesas comerciais/estrutura de loja (marketing, aluguéis, logística omnichannel)."}, {"label": "Depreciação e Amortização (% da receita)", "text": "Eólica (28%) consome quase 1/3 da receita em D&A — reflexo direto do ativo imobilizado gigantesco por trás de cada MW instalado. Nos demais setores, D&A é marginal (1,5%-8%)."}, {"label": "Capex de Manutenção/Crescimento (% da receita)", "text": "Indústria (11,5%) e Healthcare (9%) exigem reinvestimento contínuo pesado. A Vidrala (fabricante de embalagens de vidro) investe de facto 11-12% da receita todos os anos em fornos e linhas de produção — valor real usado para calibrar esta premissa. Consultoria (1%) é o oposto absoluto — a Accenture investe apenas ~0,86% da receita em capex (escritórios/TI), porque o 'ativo' do negócio são as pessoas, não equipamento. Eólica, apesar de ser o setor 'mais capital intensivo' em termos de ativo total, tem o capex ANUAL mais baixo entre os setores industriais (3%) — o grosso do investimento já foi feito no passado; a manutenção corrente é barata."}, {"label": "Ativo Imobilizado Líquido (% da receita)", "text": "A métrica mais reveladora da 'intensidade de capital real': Eólica precisa de 6x a receita anual em ativo fixo para operar; Consultoria precisa de apenas 6% da receita (escritórios/TI, quase nada). Essa é a essência do contraste 'alto giro vs. baixo giro' do setor — só que agora com dois extremos: capital físico (Eólica) vs. capital humano (Consultoria)."}, {"label": "Dias de Recebíveis (AR Days)", "text": "Healthcare (60 dias) é o setor mais lento a receber — depende do ciclo de faturamento a planos de saúde/operadoras. Alimentar (5 dias) recebe quase à vista (cartão/dinheiro)."}, {"label": "Dias de Estoque (Inventory Days)", "text": "Vestuário (120 dias) tem o estoque mais pesado — natureza sazonal/moda exige carregar coleções. Eólica não tem estoque de produto (vende energia, não um bem físico armazenável)."}, {"label": "Dias de Fornecedores (AP Days)", "text": "Vestuário (70) e Alimentar (60) têm o maior poder de negociação com fornecedores — típico de varejo com escala. É esse prazo longo que torna o capital de giro do Alimentar estruturalmente negativo (ver NWC), financiando parte da operação com dinheiro do fornecedor, não do acionista/banco."}, {"label": "Patrimônio Líquido (% do Capital Investido) — Equity", "text": "Consultoria (92% equity) é o setor menos alavancado do grupo — a Accenture opera com caixa líquido positivo, sem necessidade prática de dívida. Vestuário (65%) e Indústria (85%) também estão calibrados com dados reais: Inditex tem caixa líquido positivo, e a Vidrala mantém Dívida Líquida/EBITDA de apenas 0,6x mesmo investindo pesado em capex. Eólica é o mais alavancado (30% equity / 70% dívida) — estrutura clássica de project finance, em que o ativo com fluxo de caixa contratado (PPA) suporta grande volume de dívida não-recurso barata."}, {"label": "Custo Médio da Dívida (taxa anual)", "text": "Consultoria (5%) e Eólica (8,5%) pagam as taxas mais baixas — por razões opostas: a Consultoria (Accenture) mal usa dívida, dado o perfil de crédito impecável; a Eólica usa MUITA dívida, mas sênior e garantida por contrato de longo prazo (PPA), historicamente barata. Indústria (6%) também está calibrada com dado real (Vidrala, perfil quase investment-grade). Agronegócio (9%) reflete um custo mais moderado, típico de uma trading de commodities com acesso a crédito garantido por estoque físico, mas ainda mais caro que o de um industrial com colateral de planta/maquinário."}, {"label": "Amortização Anual da Dívida (% do saldo) — referência informativa", "text": "Linha informativa apenas — NÃO é deduzida na Seção 5 (Geração de Caixa). O total de caixa 'para dividendos e amortização de dívida' é apresentado antes dessa alocação, para que o usuário decida a divisão entre pagar dívida e distribuir dividendos."}, {"label": "Alíquota de IR/CSLL (CIT)", "text": "20% aplicado uniformemente conforme solicitado. Nota: a carga tributária efetiva combinada no Brasil (IRPJ + adicional + CSLL) para a maioria das empresas gira em torno de 34% — ajuste esta linha se quiser refletir a realidade brasileira integral (ver aba Metodologia)."}, {"label": "Crescimento Anual da Receita (efeito sobre Δ Capital de Giro)", "text": "Usado apenas para estimar o efeito-caixa da variação do capital de giro na Seção 5 (não é uma projeção de crescimento do setor)."}]}, {"key": "alocacao", "title": "Alocação de Capital", "items": [{"label": "(+) Capital de Giro Líquido (NWC = AR + Estoque − Fornecedores)", "text": "Único setor com NWC NEGATIVO: Retalho Alimentar. Isso significa que o crescimento do negócio LIBERA caixa (fornecedores financiam o giro) em vez de consumi-lo — o oposto do padrão de Vestuário, Healthcare e Indústria, cujo crescimento exige mais capital de giro próprio/bancário."}, {"label": "CAPITAL INVESTIDO TOTAL", "text": "Alimentar continua sendo o setor que exige MENOS capital para gerar R$1bi de receita — mesmo tendo mais ativo fixo que a Consultoria, o capital de giro negativo (fornecedores financiando a operação) mais que compensa. A Consultoria tem o MENOR ativo fixo de todos (só 6% da receita), mas o seu Capital Investido total não é o menor porque as contas a receber (51 dias, sem nenhum fornecedor para compensar) pesam mais do que parece à primeira vista — uma lição importante: 'negócio asset-light' não é sinônimo automático de 'negócio sem necessidade de capital de giro'."}, {"label": "Dívida Total (Debt)", "text": "Em R$ absolutos, a dívida da Eólica é ordens de grandeza maior que a dos demais setores — mesmo com a mesma receita de R$1bi — porque financia um ativo físico muito maior."}]}, {"key": "dre", "title": "DRE", "items": [{"label": "EBITDA", "text": "Em valor absoluto, a Eólica gera 8-9x mais EBITDA que o Agronegócio com a mesma receita — mas isso não significa que seja 8-9x 'melhor negócio' (ver ROIC/ROE na Seção 1, onde o quadro se inverte parcialmente)."}, {"label": "EBIT", "text": "A Eólica perde quase 1/3 do EBITDA para D&A; os demais setores perdem uma fatia pequena. É por isso que 'olhar só para EBITDA' é enganoso para comparar setores de capital muito diferente."}, {"label": "(-) Despesas Financeiras Líquidas (Dívida Total x Custo da Dívida)", "text": "A conta de juros da Eólica, em R$, é a maior de todas — reflexo do volume de dívida, não da taxa (que é a mais barata do grupo)."}, {"label": "LUCRO LÍQUIDO", "text": "Depois de D&A e juros, o Agronegócio segue com a menor margem líquida do grupo (~2,8%) — coerente com o padrão real das grandes tradings (ADM/Bunge, margem líquida ~2%). A Eólica mantém a melhor margem líquida do grupo mesmo após a pesada carga de D&A e juros."}]}, {"key": "caixa", "title": "Geração de Caixa", "items": [{"label": "(+/-) Variação de Capital de Giro", "text": "Retalho Alimentar é o ÚNICO setor em que crescer GERA caixa via capital de giro (porque o NWC é negativo) — todos os outros consomem caixa para crescer."}, {"label": "CAIXA PARA DIVIDENDOS E AMORTIZAÇÃO DE DÍVIDA", "text": "Este total já inclui os juros pagos, mas NÃO deduz amortização de dívida — representa o caixa operacional disponível para o CFO alocar entre pagar principal da dívida e distribuir dividendos, conforme a política financeira e o calendário de vencimentos de cada empresa. Todos os 7 setores apresentam valor positivo nesta fotografia."}, {"label": "% de Geração sobre o EBITDA", "text": "Mostra qual fatia do EBITDA efetivamente 'sobra' para dívida e dividendos depois de capex, capital de giro, juros e impostos. Consultoria converte a maior fatia de todas (~72%) — capex quase inexistente e pouquíssima dívida. Alimentar e Vestuário vêm em seguida (~49%). Healthcare converte a menor fatia (~23%) — alto capex (9% da receita) e recebíveis longos absorvem a maior parte do EBITDA gerado. Indústria converte ~40% — checável contra a Vidrala real, que gera FCF de ~45% do EBITDA investindo pesado em capex mas quase sem dívida; a diferença residual vem sobretudo do IR/CSLL pleno de 20% que o modelo deduz sobre o EBT, que pode ser mais leve na prática por incentivos fiscais/depreciação acelerada. Agronegócio (~26%) segue sendo o mais apertado entre os setores tradicionais, coerente com o padrão de margem fina do setor. É uma leitura mais realista de 'qualidade do EBITDA' do que a margem EBITDA isolada — a Eólica, apesar da margem de 80%, converte só ~47% dela em caixa livre, porque juros e capex (ainda que baixos em % de receita) pesam sobre uma base de EBITDA muito maior."}]}, {"key": "balanco", "title": "Balanço", "items": [{"label": "ATIVO TOTAL", "text": "O Ativo Imobilizado domina o balanço de Eólica, Indústria e Healthcare; em Alimentar e Agronegócio, é o capital de giro (ou a ausência dele) que mais explica o tamanho do balanço. Na Consultoria, o balanço é dominado por Contas a Receber — praticamente não há ativo fixo nem estoque, só gente e dinheiro a receber dos clientes."}]}], "metrics": {"alimentar": {"ebitda_margin": 0.09, "receita": 1000, "ebitda_rs": 90, "lucro_rs": 42.4427397260274, "margem_liquida": 0.0424427397260274, "roe": 0.348811708415424, "roic": 0.235046439628483, "giro_ativo": 2.88880094974278, "dl_ebitda": 0.883942161339422, "de": 0.818181818181818, "capex_receita": 0.025, "ccc": -25, "cf_total": 44.3934246575342, "cf_pct": 0.493260273972603, "capinv": 221.232876712329, "equity_pct": 0.55, "debt_pct": 0.45, "custo_divida": 0.12, "ppe_pct": 0.25, "ar_days": 5, "inv_days": 30, "ap_days": 60, "da": 0.025, "capex": 0.025}, "vestuario": {"ebitda_margin": 0.18, "receita": 1000, "ebitda_rs": 180, "lucro_rs": 97.3721095890411, "margem_liquida": 0.0973721095890411, "roe": 0.315420736171818, "roic": 0.235823478511682, "giro_ativo": 1.80024660912454, "dl_ebitda": 0.701255707762557, "de": 0.538461538461538, "capex_receita": 0.045, "ccc": 60, "cf_total": 88.1255342465753, "cf_pct": 0.489586301369863, "capinv": 474.931506849315, "equity_pct": 0.65, "debt_pct": 0.35, "custo_divida": 0.11, "ppe_pct": 0.35, "ar_days": 10, "inv_days": 120, "ap_days": 70, "da": 0.04, "capex": 0.045}, "healthcare": {"ebitda_margin": 0.23, "receita": 1000, "ebitda_rs": 230, "lucro_rs": 80.7512328767123, "margem_liquida": 0.0807512328767123, "roe": 0.150397754815665, "roic": 0.119198877407833, "giro_ativo": 0.900234307559502, "dl_ebitda": 2.20399047051817, "de": 1, "capex_receita": 0.09, "ccc": 35, "cf_total": 52.121095890411, "cf_pct": 0.226613460393091, "capinv": 1073.83561643836, "equity_pct": 0.5, "debt_pct": 0.5, "custo_divida": 0.11, "ppe_pct": 0.9, "ar_days": 60, "inv_days": 20, "ap_days": 45, "da": 0.07, "capex": 0.09}, "industria": {"ebitda_margin": 0.28, "receita": 1000, "ebitda_rs": 280, "lucro_rs": 150.28098630137, "margem_liquida": 0.15028098630137, "roe": 0.13097711290727, "roic": 0.118530545971179, "giro_ativo": 0.713029888650127, "dl_ebitda": 0.651712328767123, "de": 0.176470588235294, "capex_receita": 0.115, "ccc": 50, "cf_total": 111.385095890411, "cf_pct": 0.397803913894325, "capinv": 1349.86301369863, "equity_pct": 0.85, "debt_pct": 0.15, "custo_divida": 0.06, "ppe_pct": 1.2, "ar_days": 45, "inv_days": 45, "ap_days": 40, "da": 0.08, "capex": 0.115}, "agro": {"ebitda_margin": 0.07, "receita": 1000, "ebitda_rs": 70, "lucro_rs": 28.4502191780822, "margem_liquida": 0.0284502191780822, "roe": 0.107781361495647, "roic": 0.091679748822606, "giro_ativo": 1.89339904033199, "dl_ebitda": 2.87098825831702, "de": 0.818181818181818, "capex_receita": 0.02, "ccc": 65, "cf_total": 18.5022739726027, "cf_pct": 0.264318199608611, "capinv": 479.931506849315, "equity_pct": 0.55, "debt_pct": 0.45, "custo_divida": 0.09, "ppe_pct": 0.3, "ar_days": 25, "inv_days": 60, "ap_days": 20, "da": 0.015, "capex": 0.02}, "eolica": {"ebitda_margin": 0.8, "receita": 1000, "ebitda_rs": 800, "lucro_rs": 125.926904109589, "margem_liquida": 0.125926904109589, "roe": 0.0688805766608221, "roic": 0.0682641729982466, "giro_ativo": 0.163875544381089, "dl_ebitda": 5.30722602739726, "de": 2.33333333333333, "capex_receita": 0.03, "ccc": 0, "cf_total": 374.447452054794, "cf_pct": 0.468059315068493, "capinv": 6093.97260273973, "equity_pct": 0.3, "debt_pct": 0.7, "custo_divida": 0.085, "ppe_pct": 6, "ar_days": 30, "inv_days": 0, "ap_days": 30, "da": 0.28, "capex": 0.03}, "consultoria": {"ebitda_margin": 0.18, "receita": 1000, "ebitda_rs": 180, "lucro_rs": 123.21402739726, "margem_liquida": 0.12321402739726, "roe": 0.545274133708383, "roic": 0.504852203011712, "giro_ativo": 4.00438837081734, "dl_ebitda": -0.168614916286149, "de": 0.0869565217391304, "capex_receita": 0.01, "ccc": 21, "cf_total": 130.07704109589, "cf_pct": 0.722650228310502, "capinv": 245.616438356164, "equity_pct": 0.92, "debt_pct": 0.08, "custo_divida": 0.05, "ppe_pct": 0.06, "ar_days": 51, "inv_days": 0, "ap_days": 30, "da": 0.025, "capex": 0.01}}, "sectorMeta": {"alimentar": {"name": "Retalho Alimentar", "short": "Alimentar", "color": "#F2C14E", "ref": "Metro Inc. (grocery, Canadá)"}, "vestuario": {"name": "Retalho de Vestuário", "short": "Vestuário", "color": "#EC7FA0", "ref": "Inditex (Zara)"}, "healthcare": {"name": "Healthcare Hospitais", "short": "Healthcare", "color": "#59D6C4", "ref": "Fortis Healthcare"}, "industria": {"name": "Indústria Capital-Intensiva", "short": "Indústria", "color": "#6E97D6", "ref": "Vidrala S.A."}, "agro": {"name": "Agronegócio", "short": "Agronegócio", "color": "#8FCB6B", "ref": "ADM / Bunge"}, "eolica": {"name": "Energia Eólica", "short": "Eólica", "color": "#63C6F0", "ref": "EDP Renováveis"}, "consultoria": {"name": "Consultoria / Serviços Profissionais", "short": "Consultoria", "color": "#B18CE8", "ref": "Accenture"}}, "sectorOrder": ["alimentar", "vestuario", "healthcare", "industria", "agro", "eolica", "consultoria"], "narrative": {"alimentar": {"perfil": "Negócio de altíssimo volume e margem operacional estruturalmente fina. O modelo espelha o Metro Inc. (rede de supermercados canadense), cuja margem EBITDA real de 9,3%-9,5% ancora a premissa de 9% usada aqui. O valor deste setor não vem de margem — vem de giro.", "custos": "CMV domina a estrutura (76% da receita): é essencialmente uma operação de revenda de mercadorias. Pessoal (9%) e outros custos (6%) completam a conta — uma estrutura enxuta comparada a quase todos os outros setores do grupo.", "capital_giro": "É aqui que o setor se torna estruturalmente diferente de todos os outros: o prazo de fornecedores (60 dias) supera a soma de recebíveis (5 dias — quase à vista, em cartão) e estoque (30 dias). O resultado é um Capital de Giro Líquido NEGATIVO — o setor opera, na prática, financiado pelo dinheiro do fornecedor, não pelo capital do acionista ou do banco.", "estrutura_capital": "Consequência direta do CDG negativo: o Capital Investido Total é o MENOR entre os 7 setores (R$221mi para R$1bi de receita) — mesmo com um ativo fixo já modesto (lojas majoritariamente alugadas, 25% da receita). Equity/Dívida de 55%/45% e custo de dívida de 12% (o mais alto do grupo, refletindo o perfil de crédito menos 'premium' do setor frente a Vestuário ou Indústria).", "geracao_caixa": "Converte 49,3% do EBITDA em caixa disponível para dívida e dividendos — entre os mais eficientes do grupo. O crescimento da receita LIBERA caixa em vez de consumi-lo (efeito único do CDG negativo), o oposto do padrão de praticamente todos os demais setores.", "retorno": "ROE de 34,9% e ROIC de 23,5% — apesar de ter a segunda menor margem do grupo, entrega um dos melhores retornos sobre capital. Prova numérica de que giro de capital pode compensar, e muito, margem fina."}, "vestuario": {"perfil": "Varejo de moda com margens bem mais robustas que o alimentar, ancorado na Inditex (Zara): margem bruta real de 57,8% e margem EBITDA de ~27,7% em FY2024 — topo de setor. Aqui foi assumida uma margem de 18%, mais representativa da média do setor (Inditex é 'best-in-class', não a média).", "custos": "CMV de 42% (produto), Pessoal de 20% e Outros de 20% (marketing, aluguéis de loja, logística omnichannel) — a maior carga de despesas comerciais do grupo, típica de um negócio que vive de construir marca e experiência de loja.", "capital_giro": "Estoque pesado (120 dias) — natureza sazonal/moda exige carregar coleções — parcialmente compensado por um prazo de fornecedores também longo (70 dias, em linha com o divulgado pela própria Inditex). Ainda assim, o CDG é POSITIVO (85% da receita).", "estrutura_capital": "O setor menos alavancado do grupo tradicional (65% equity / 35% dívida) — reflexo direto da Inditex operar com caixa líquido positivo na vida real. Autofinancia crescimento e capex com a própria geração de caixa.", "geracao_caixa": "Converte 49,0% do EBITDA em caixa disponível — muito próximo do real FCF/EBITDA da Inditex (41,6%-44,9% em FY2024/2025). A pequena diferença reflete que a Inditex praticamente não paga juros (quase zero dívida), enquanto o modelo assume uma estrutura levemente mais alavancada.", "retorno": "ROE de 31,5% e ROIC de 23,6% — segundo melhor do grupo tradicional, muito próximo do Alimentar, mas alcançado com margem mais alta e giro mais baixo (1,8x vs. 2,9x) — outro caminho para o mesmo destino."}, "healthcare": {"perfil": "Hospitais são um negócio de barreira regulatória e intensidade de capital humano e físico simultaneamente. Margem de 23% ancorada na Fortis Healthcare e Apollo Hospitals (Índia), ambas na faixa de 23%-25%.", "custos": "Pessoal é a maior linha de custo do grupo inteiro entre os setores tradicionais (32% da receita) — médicos e enfermagem qualificados são o centro do negócio. CMV (30%, insumos médicos/medicamentos) e Outros (15%) completam a estrutura.", "capital_giro": "Recebíveis de 60 dias — os mais longos do grupo tradicional — refletem o ciclo de faturamento a operadoras e planos de saúde, um dos maiores desafios operacionais reais do setor hospitalar.", "estrutura_capital": "Ativo Imobilizado de 90% da receita — equipamento médico de alta tecnologia e instalações — exige capital pesado e contínuo (capex de 9% da receita, entre os mais altos do grupo). Estrutura de capital equilibrada (50%/50% equity/dívida).", "geracao_caixa": "Converte apenas 22,7% do EBITDA em caixa disponível — a MENOR conversão do grupo inteiro. Não é por ter margem baixa (23% é a 3ª maior do grupo) — é porque capex pesado e recebíveis longos absorvem a maior parte do EBITDA antes que ele vire caixa disponível.", "retorno": "ROE de 15,0% e ROIC de 11,9% — os mais moderados entre os setores 'tradicionais', consistentes com um negócio que precisa reinvestir continuamente para sustentar a operação."}, "industria": {"perfil": "Recalibrado a partir da Vidrala S.A. (fabricante de embalagens de vidro) após testar e descartar três outras referências (Ambuja Cements: margem real 15-19%; ArcelorMittal: margem real ~11%; Braskem: em crise, margem 3-5% e alavancagem 7-20x EBITDA). A Vidrala reportou margem EBITDA real de 28,6% (FY2024) e 30,1% (FY2025).", "custos": "CMV de 48% (matérias-primas, energia), Pessoal de 12% e Outros de 12% — estrutura de manufatura clássica, com energia como um dos maiores componentes ocultos dentro do CMV (fornos operam continuamente).", "capital_giro": "Prazos equilibrados entre recebíveis (45 dias), estoque (45 dias) e fornecedores (40 dias) — CDG moderadamente positivo, sem os extremos vistos em Alimentar ou Vestuário.", "estrutura_capital": "O ponto mais revelador do setor: Ativo Imobilizado de 120% da receita (fornos e linhas de produção são caros), mas financiado com muito pouca dívida (85% equity / 15% dívida, custo de apenas 6% a.a.). Isso é literalmente a Vidrala real: Dívida Líquida/EBITDA de apenas 0,6x mesmo investindo 11-12% da receita todo ano em capex — a empresa se autofinancia com geração de caixa, não com alavancagem, e mantém covenant interno de nunca ultrapassar 1,0x.", "geracao_caixa": "Converte 39,8% do EBITDA em caixa disponível — muito próximo do FCF/EBITDA real da Vidrala (~45%). A diferença residual vem sobretudo do IR/CSLL pleno de 20% que o modelo deduz, que na prática costuma ser mais leve por incentivos fiscais e depreciação acelerada.", "retorno": "ROE de 13,1% e ROIC de 11,9% — moderados, mas alcançados com MUITO menos risco financeiro do que a intensidade de capital sugeriria à primeira vista."}, "agro": {"perfil": "Modelo de trading agrícola de altíssimo volume e margem mínima, ancorado nas grandes tradings 'ABCD' (ADM e Bunge), cuja margem EBITDA real gira em 5-6% no negócio puro de originação. Assumida margem de 7%, refletindo um mix com mais processamento/ingredientes de valor agregado (à semelhança do segmento Nutrition da ADM).", "custos": "CMV de 88% — o mais alto do grupo — reflete que quase toda a receita é repassada na compra da própria commodity. Pessoal (2,5%) e Outros (1,5%) são residuais: é um negócio de capital e volume, não de gente.", "capital_giro": "Estoque de commodities pesado (60 dias) financia grandes volumes físicos armazenados, parcialmente compensado por prazo de fornecedores mais curto (20 dias) — produtores rurais costumam ter menos poder de negociação de prazo do que grandes fornecedores industriais.", "estrutura_capital": "Equity/Dívida de 55%/45% e custo de dívida de 9% — mais conservador do que uma trading pura altamente alavancada em dívida de giro de curto prazo, calibrado deliberadamente para o setor não ficar com caixa negativo nesta fotografia.", "geracao_caixa": "Converte 26,4% do EBITDA — o segundo menor do grupo. Cross-check real: a ADM teve FCF de US$1,23bi em 2024 sobre um EBITDA da ordem de US$4bi (~30%, mas com enorme volatilidade ano a ano — 2023 foi bem melhor). A mensagem central — conversão de caixa fina e instável — bate com a realidade do setor.", "retorno": "ROE de 10,8% e ROIC de 9,2% — os mais baixos do grupo junto com a Eólica. Margem líquida de apenas 2,8%, quase idêntica ao padrão real da ADM (~2,1%) — o setor de margem mais fina e mais frágil do grupo inteiro."}, "eolica": {"perfil": "Geração de energia eólica via project finance, ancorada na EDP Renováveis: receita de ~€2,5bi e EBITDA de ~€1,9bi em FY2024, margem real de ~76%. O oposto do Agronegócio em praticamente todas as dimensões: EBITDA altíssimo (80%) sobre um ativo já construído, cujo custo variável de operação é mínimo.", "custos": "CMV/O&M de apenas 10% — a manutenção de um parque eólico maduro é barata, o grosso do gasto já foi feito na construção. Pessoal (3%) e Outros (7%, seguros e arrendamento de terreno) completam uma estrutura de custo enxuta sobre uma base de receita alta.", "capital_giro": "Sem estoque (vende energia, não um bem físico armazenável). Recebíveis e fornecedores equilibrados em 30 dias cada — capital de giro quase neutro, o que NÃO é o que define este setor.", "estrutura_capital": "O que de fato define a Eólica: Ativo Imobilizado de 6x a receita (capex típico de US$1,3-1,5mi/MW vs. receita anual de US$140-200k/MW) financiado com 70% de dívida — estrutura clássica de project finance, onde o contrato de venda de energia de longo prazo (PPA) suporta grande volume de dívida não-recurso e barata (8,5% a.a., a mais baixa do grupo tradicional). Cross-check real: Dívida Líquida/EBITDA da EDPR de ~4,05x (dez/2025) vs. 5,31x no modelo — mesma ordem de grandeza.", "geracao_caixa": "Converte 46,8% do EBITDA em caixa — mas sobre uma base de EBITDA gigantesca (R$800mi), o que a torna, em valor absoluto, o setor que mais gera caixa de todos, por larga margem.", "retorno": "ROE de apenas 6,9% e ROIC de 6,8% — os mais baixos do grupo, apesar do EBITDA e do lucro absoluto mais altos. A lição de DuPont mais clara do dashboard: margem altíssima não garante retorno alto se a base de capital investido for proporcionalmente maior ainda."}, "consultoria": {"perfil": "Único setor de serviços puros do grupo, ancorado na Accenture (maior consultoria com capital aberto do mundo — escritórios de advocacia e a maioria das grandes consultorias são sociedades privadas sem dados públicos). Receita real de US$69,7bi em FY2025, margem operacional ajustada de 15,6%.", "custos": "Estrutura radicalmente diferente de todos os outros setores: Pessoal é 71% da receita — de longe o mais alto do grupo — porque o 'produto' vendido são as próprias pessoas (consultores faturáveis por hora/projeto). CMV é propositalmente mínimo (5%): representa apenas custos diretos NÃO relacionados a pessoal (subcontratados, licenças repassadas, viagens faturáveis) — nunca mão-de-obra, por princípio de modelagem aplicado a todos os 7 setores.", "capital_giro": "Recebíveis de 51 dias (dado real: DSO da Accenture em nov/2025) sem quase nenhum fornecedor para compensar (Fornecedores calculado sobre o CMV, que aqui é pequeno) — resultado: Capital de Giro Líquido alto (R$135,6mi) apesar de ser um negócio 'asset-light'. Lição importante: asset-light não é sinônimo automático de 'sem necessidade de capital de giro'.", "estrutura_capital": "Ativo Imobilizado de apenas 6% da receita — o menor do grupo, disparado — e Equity/Dívida de 92%/8%, refletindo que a Accenture real opera em posição de caixa líquido POSITIVO, com dívida praticamente residual.", "geracao_caixa": "Converte 72,3% do EBITDA em caixa disponível — a conversão mais eficiente de todo o grupo. Capex real da Accenture é de apenas ~0,86% da receita (usado 1% no modelo) — não há quase nada para reinvestir fisicamente no negócio.", "retorno": "ROE de 54,5% e ROIC de 50,5% — os mais altos do grupo, de longe. Giro do Ativo de 4,0x ultrapassa até o Retalho Alimentar (2,9x) — o ativo de uma consultoria são as pessoas, que nem entram no balanço."}}}</script>
+<script>
+const DATA = JSON.parse(document.getElementById('dashboard-data').textContent);
+const T = DATA.tables, C = DATA.comments, M = DATA.metrics, SM = DATA.sectorMeta, SO = DATA.sectorOrder, NA = DATA.narrative;
+
+function fmt(v, unit) {
+  if (v === null || v === undefined || v === "") return "—";
+  if (typeof v !== "number") return v;
+  if (unit === "pct") return (v*100).toLocaleString('pt-BR', {minimumFractionDigits:1, maximumFractionDigits:1}) + "%";
+  if (unit === "x") return v.toLocaleString('pt-BR', {minimumFractionDigits:2, maximumFractionDigits:2}) + "x";
+  if (unit === "days") return Math.round(v) + "d";
+  return Math.round(v).toLocaleString('pt-BR');
+}
+
+// ---------- AREA SWITCH ----------
+document.querySelectorAll('.area-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.area-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.area').forEach(a => a.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('area-' + btn.dataset.area).classList.add('active');
+    window.scrollTo({top:0, behavior:'smooth'});
+  });
+});
+
+// ---------- AREA 1: TABLES ----------
+let currentTable = 'indicadores';
+let currentUnit = 'rs';
+const TABLES_WITH_PCT = ['dre','caixa','balanco'];
+
+function renderTable(key, unit) {
+  const sec = T[key];
+  const host = document.getElementById('tableHost');
+  let thead = '<thead><tr><th class="rowlabel">Item</th>';
+  SO.forEach(s => {
+    const meta = SM[s];
+    thead += `<th><div class="sector-head"><span>${meta.short}</span><span class="bar" style="background:${meta.color}"></span></div></th>`;
+  });
+  thead += '</tr></thead>';
+
+  let tbody = '<tbody>';
+  sec.rows.forEach((row, idx) => {
+    const isSubtotal = /EBITDA$|EBIT$|EBT|LÍQUIDO$|TOTAL$|CFADS|DÍVIDA$|CAPITAL INVESTIDO/.test(row.label.toUpperCase()) &&
+                        (row.unit === 'rs');
+    const useVals = (unit === 'pct' && row.pct_values) ? row.pct_values : row.values;
+    const useUnit = (unit === 'pct' && row.pct_values) ? 'pct' : row.unit;
+    tbody += `<tr class="${isSubtotal ? 'subtotal' : ''}">`;
+    tbody += `<td class="rowlabel"><span class="idx">${String(idx+1).padStart(2,'0')}</span>${row.label}</td>`;
+    SO.forEach(s => {
+      const v = useVals ? useVals[s] : null;
+      const neg = (typeof v === 'number' && v < 0) ? 'neg' : '';
+      tbody += `<td class="${neg}">${fmt(v, useUnit)}</td>`;
+    });
+    tbody += '</tr>';
+  });
+  tbody += '</tbody>';
+
+  host.innerHTML = `<div class="table-wrap"><div class="table-scroll"><table class="datatable">${thead}${tbody}</table></div></div>`;
+}
+
+document.querySelectorAll('.tbl-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tbl-tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    currentTable = tab.dataset.table;
+    const toggle = document.getElementById('rsPctToggle');
+    if (TABLES_WITH_PCT.includes(currentTable)) {
+      toggle.classList.add('show');
+    } else {
+      toggle.classList.remove('show');
+      currentUnit = 'rs';
+      toggle.querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.unit==='rs'));
+    }
+    renderTable(currentTable, currentUnit);
+  });
+});
+
+document.querySelectorAll('#rsPctToggle button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#rsPctToggle button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentUnit = btn.dataset.unit;
+    renderTable(currentTable, currentUnit);
+  });
+});
+
+renderTable(currentTable, currentUnit);
+
+// ---------- AREA 2: ACCORDION ----------
+const accHost = document.getElementById('accordionHost');
+let accHtml = '';
+C.forEach((grp, gi) => {
+  if (!grp.items.length) return;
+  accHtml += `<div class="accordion-group">
+    <button class="accordion-head${gi===0?' open':''}" data-idx="${gi}">
+      <span>${grp.title}</span>
+      <span class="count">${grp.items.length}</span>
+      <span class="chev">⌄</span>
+    </button>
+    <div class="accordion-body${gi===0?' open':''}">`;
+  grp.items.forEach(it => {
+    accHtml += `<div class="insight-card"><div class="il">${it.label}</div><div class="it">${it.text}</div></div>`;
+  });
+  accHtml += `</div></div>`;
+});
+accHost.innerHTML = accHtml;
+
+document.querySelectorAll('.accordion-head').forEach(head => {
+  head.addEventListener('click', () => {
+    const body = head.nextElementSibling;
+    const isOpen = head.classList.contains('open');
+    head.classList.toggle('open', !isOpen);
+    body.classList.toggle('open', !isOpen);
+  });
+});
+
+// ---------- AREA 3: SECTOR PROFILES ----------
+const profHost = document.getElementById('profileHost');
+let profHtml = '';
+SO.forEach((s, i) => {
+  const meta = SM[s];
+  const m = M[s];
+  const nar = NA[s];
+  profHtml += `<div class="profile-card${i===0?' active':''}" id="profile-${s}" style="--pc:${meta.color}">
+    <div class="profile-hero" style="--pc:${meta.color}">
+      <div class="ref-badge" style="--pc:${meta.color}">Referência real · ${meta.ref}</div>
+      <h3>${meta.name}</h3>
+      <div class="stat-grid">
+        <div class="stat-box"><div class="sv">${fmt(m.ebitda_margin,'pct')}</div><div class="sl">Margem EBITDA</div></div>
+        <div class="stat-box"><div class="sv">${fmt(m.margem_liquida,'pct')}</div><div class="sl">Margem Líquida</div></div>
+        <div class="stat-box"><div class="sv">${fmt(m.roe,'pct')}</div><div class="sl">ROE</div></div>
+        <div class="stat-box"><div class="sv">${fmt(m.roic,'pct')}</div><div class="sl">ROIC</div></div>
+        <div class="stat-box"><div class="sv">${fmt(m.dl_ebitda,'x')}</div><div class="sl">Dívida Líq./EBITDA</div></div>
+        <div class="stat-box"><div class="sv">${fmt(m.giro_ativo,'x')}</div><div class="sl">Giro do Ativo</div></div>
+        <div class="stat-box"><div class="sv">${fmt(m.cf_pct,'pct')}</div><div class="sl">Caixa/EBITDA</div></div>
+        <div class="stat-box"><div class="sv">${fmt(m.equity_pct,'pct')}</div><div class="sl">% Equity</div></div>
+        <div class="stat-box"><div class="sv">${fmt(m.ccc,'days')}</div><div class="sl">Ciclo Conv. Caixa</div></div>
+      </div>
+    </div>
+    <div class="narrative-grid">
+      <div class="narrative-block" style="--pc:${meta.color}"><h4>Perfil do Negócio</h4><p>${nar.perfil}</p></div>
+      <div class="narrative-block" style="--pc:${meta.color}"><h4>Estrutura de Custos</h4><p>${nar.custos}</p></div>
+      <div class="narrative-block" style="--pc:${meta.color}"><h4>Capital de Giro</h4><p>${nar.capital_giro}</p></div>
+      <div class="narrative-block" style="--pc:${meta.color}"><h4>Estrutura de Capital</h4><p>${nar.estrutura_capital}</p></div>
+      <div class="narrative-block" style="--pc:${meta.color}"><h4>Geração de Caixa</h4><p>${nar.geracao_caixa}</p></div>
+      <div class="narrative-block" style="--pc:${meta.color}"><h4>Retorno sobre Capital</h4><p>${nar.retorno}</p></div>
+    </div>
+  </div>`;
+});
+profHost.innerHTML = profHtml;
+
+document.querySelectorAll('.profile-pill').forEach(pill => {
+  pill.addEventListener('click', () => {
+    document.querySelectorAll('.profile-pill').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.profile-card').forEach(c => c.classList.remove('active'));
+    pill.classList.add('active');
+    document.getElementById('profile-' + pill.dataset.profile).classList.add('active');
+  });
+});
+</script>
+</body>
+</html>

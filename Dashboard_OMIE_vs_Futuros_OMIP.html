@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OMIE Portugal vs futuros OMIP — Y+1, Y+2 e Y+3 (2010-2026)</title>
+<style>
+:root{
+  color-scheme:light;
+  --bg:#f3f4f6; --card:#ffffff; --text:#191919; --text2:#666666; --grid:#e8e8e8; --border:#e2e2e2; --soft:#f6f7f9;
+  --s1:#257de0; --s2:#f47230; --s3:#00b894; --s4:#f2a600; --red:#ec4647; --blue:#257de0;
+  --good:#0a7d28; --warn:#9a6b00;
+}
+@media (prefers-color-scheme:dark){
+  :root:where(:not([data-theme="light"])){
+    color-scheme:dark;
+    --bg:#0f0f10; --card:#191919; --text:#efefef; --text2:#9c9c9c; --grid:#2c2c2c; --border:#2b2b2b; --soft:#202021;
+    --s1:#338ced; --s2:#e76624; --s3:#00a888; --s4:#d28e05; --red:#eb6263; --blue:#338ced;
+    --good:#4cc26a; --warn:#e0a82e;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0f0f10; --card:#191919; --text:#efefef; --text2:#9c9c9c; --grid:#2c2c2c; --border:#2b2b2b; --soft:#202021;
+  --s1:#338ced; --s2:#e76624; --s3:#00a888; --s4:#d28e05; --red:#eb6263; --blue:#338ced;
+  --good:#4cc26a; --warn:#e0a82e;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 48px}
+header{display:flex;gap:16px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;margin-bottom:14px}
+h1{font-size:22px;line-height:1.25;margin:0 0 4px;font-weight:650}
+.sub{color:var(--text2);margin:0;max-width:760px}
+button.theme{background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:6px 10px;font:inherit;cursor:pointer}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px 18px}
+.verdict{border-left:4px solid var(--s2);margin-bottom:14px}
+.verdict h2{margin:0 0 8px;font-size:16px}
+.verdict ul{margin:0;padding-left:18px}
+.verdict li{margin:4px 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.kpi .l{color:var(--text2);font-size:12px;margin-bottom:2px}
+.kpi .v{font-size:25px;font-weight:650;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.kpi .n{color:var(--text2);font-size:12px;margin-top:2px}
+section{margin:22px 0 0}
+section>h2{font-size:17px;margin:0 0 4px}
+section>p.lead{margin:0 0 10px;color:var(--text2);max-width:880px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:12px}
+.card h3{margin:0 0 2px;font-size:14px}
+.card p.cap{margin:0 0 8px;color:var(--text2);font-size:12.5px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:6px 0 4px}
+.legend button,.legend span.k{display:inline-flex;align-items:center;gap:6px;background:none;border:0;color:var(--text);font:inherit;font-size:12.5px;padding:2px 0;cursor:default}
+.legend button{cursor:pointer}
+.legend button.off{opacity:.4}
+.sw{width:18px;height:3px;border-radius:2px;display:inline-block}
+.sw.dot{width:9px;height:9px;border-radius:50%}
+.sw.sq{width:9px;height:9px;border-radius:2px}
+.sw.bar{width:8px;height:14px;border-radius:3px;opacity:.5}
+.seg{display:inline-flex;border:1px solid var(--border);border-radius:8px;overflow:hidden;margin:0 0 6px}
+.seg button{background:var(--card);color:var(--text);border:0;padding:5px 11px;font:inherit;font-size:12.5px;cursor:pointer}
+.seg button.on{background:var(--soft);font-weight:650;box-shadow:inset 0 -2px 0 var(--s1)}
+.chart{position:relative;width:100%}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.tip{position:absolute;pointer-events:none;background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:7px 9px;font-size:12px;box-shadow:0 4px 14px rgba(0,0,0,.18);z-index:5;white-space:nowrap;display:none}
+.tip b{display:block;margin-bottom:3px}
+.tip .r{display:flex;gap:6px;align-items:center;justify-content:space-between}
+.tip .r span.sw{flex:none}
+.tip .r em{font-style:normal;margin-left:14px;font-variant-numeric:tabular-nums}
+svg text{fill:var(--text2);font-size:11px;font-family:inherit}
+svg text.t1{fill:var(--text)}
+.tblwrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:6px 10px;text-align:right;border-bottom:1px solid var(--border);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+thead th{color:var(--text2);font-weight:600;font-size:12px}
+tbody tr:hover{background:var(--soft)}
+td.best{font-weight:700;box-shadow:inset 0 -2px 0 var(--s1)}
+.conc{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px}
+.conc h3{font-size:14px;margin:0 0 6px}
+.conc ul{margin:0;padding-left:18px}
+.conc li{margin:5px 0}
+.note{color:var(--text2);font-size:12.5px;margin-top:8px}
+.tag{display:inline-block;font-size:11px;border:1px solid var(--border);border-radius:999px;padding:1px 8px;color:var(--text2);margin-left:6px;vertical-align:1px}
+footer{margin-top:26px;color:var(--text2);font-size:12.5px}
+@media (max-width:520px){h1{font-size:19px}.kpi .v{font-size:22px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div>
+    <h1>OMIE Portugal vs futuros OMIP (Y+1, Y+2, Y+3)</h1>
+    <p class="sub">Análise histórica 2010-2026 para decidir se o Y+1 deve ser ajustado nos MtM de PPA. Spot OMIE (zona PT) contra o contrato anual base OMIP (FPB), a um, dois e três anos de distância. Dados até 15/12/2026.</p>
+  </div>
+  <button class="theme" id="themeBtn" type="button">Tema: auto</button>
+</header>
+
+<div class="card verdict" id="verdict">
+  <h2>Resposta curta: há fundamento estatístico para ajustar o Y+1?</h2>
+  <ul id="verdictList"></ul>
+</div>
+
+<div class="kpis" id="kpis"></div>
+
+<section id="s-series">
+  <h2>1. Spot e curva de futuros ao longo do tempo</h2>
+  <p class="lead">Média mensal do spot OMIE PT e fecho mensal dos contratos Y+1, Y+2 e Y+3. Em 2021-23 o Y+1 saltou até 258 €/MWh enquanto o Y+3 nunca passou de ~97.</p>
+  <div class="card"><div class="chart" id="c-series"></div></div>
+</section>
+
+<section id="s-target">
+  <h2>2. O que a curva cotava vs o que aconteceu (por ano de entrega)</h2>
+  <p class="lead">Para cada ano T, o OMIE médio realizado contra a cotação do contrato de T feita 1, 2 e 3 anos antes.</p>
+  <div class="grid2">
+    <div class="card">
+      <h3>OMIE realizado vs cotação, por ano de entrega</h3>
+      <p class="cap">€/MWh. Em branco onde o OMIP ainda não cotava o horizonte. 2026 até 15/12.</p>
+      <div class="seg" id="seg-mode"><button data-m="dec" class="on" type="button">Cotação de dezembro</button><button data-m="avg" type="button">Média do ano</button></div>
+      <div class="chart" id="c-target"></div>
+    </div>
+    <div class="card">
+      <h3>Y+1 de dezembro vs OMIE realizado</h3>
+      <p class="cap">Cada ponto é um ano (2011-2025). Na linha tracejada a cotação igualaria o realizado.</p>
+      <div class="chart" id="c-scatter"></div>
+    </div>
+  </div>
+</section>
+
+<section id="s-err">
+  <h2>3. Dimensão do erro do Y+1</h2>
+  <p class="lead">O erro não é um viés estável: muda de sinal e de ordem de grandeza conforme o regime de mercado.</p>
+  <div class="grid2">
+    <div class="card">
+      <h3>Erro do Y+1 de dezembro face ao realizado (%)</h3>
+      <p class="cap">Positivo = o futuro estava acima do OMIE que veio a acontecer.</p>
+      <div class="legend"><span class="k"><span class="sw sq" style="background:var(--red)"></span>Cotado acima do realizado</span><span class="k"><span class="sw sq" style="background:var(--blue)"></span>Cotado abaixo do realizado</span></div>
+      <div class="chart" id="c-err"></div>
+    </div>
+    <div class="card">
+      <h3>Quanto se mexeu o Y+1 durante o ano vs onde acabou o spot</h3>
+      <p class="cap">Amplitude (mín-máx) das cotações mensais do Y+1 feitas em T-1, o Y+1 em dezembro e o OMIE realizado em T.</p>
+      <div class="legend"><span class="k"><span class="sw bar" style="background:var(--s2)"></span>Amplitude do Y+1 no ano</span><span class="k"><span class="sw dot" style="background:var(--s2)"></span>Y+1 em dezembro</span><span class="k"><span class="sw sq" style="background:var(--s1)"></span>OMIE realizado (T)</span></div>
+      <div class="chart" id="c-range"></div>
+    </div>
+  </div>
+</section>
+
+<section id="s-horizon">
+  <h2>4. Qual o horizonte que previu melhor?</h2>
+  <p class="lead">Mesmos anos de entrega (2016-2025) para os três horizontes, e a referência simples de prever com o spot médio do ano anterior. Melhor valor de cada linha sublinhado.</p>
+  <div class="card">
+    <div class="seg" id="seg-h1"><button data-m="dec" class="on" type="button">Cotação de dezembro</button><button data-m="avg" type="button">Média do ano</button></div>
+    <div class="seg" id="seg-h2"><button data-m="all" class="on" type="button">10 anos (2016-2025)</button><button data-m="ex" type="button">Sem 2021-22 (8 anos)</button></div>
+    <div class="tblwrap"><table id="t-horizon"></table></div>
+    <p class="note">Erro = cotado − realizado (€/MWh). Viés: o melhor é o mais próximo de zero. Correlação: quanto mais alta, melhor.</p>
+  </div>
+</section>
+
+<section id="s-est">
+  <h2>5. Alternativas ao Y+1 simples (2011-2025)</h2>
+  <p class="lead">O ajuste ao Y+1 melhora a estimativa do OMIE do ano seguinte? Testei suavizar a cotação e misturá-la com o spot do ano anterior.</p>
+  <div class="card">
+    <div class="seg" id="seg-e"><button data-m="all" class="on" type="button">15 anos (2011-2025)</button><button data-m="ex" type="button">Sem 2021-23 (12 anos)</button></div>
+    <div class="tblwrap"><table id="t-est"></table></div>
+    <p class="note">Os 50/50 são testes dentro da amostra, sem validação fora dela: indicam ordem de grandeza, não um modelo para usar diretamente.</p>
+  </div>
+</section>
+
+<section id="s-reg">
+  <h2>6. Volatilidade por regime</h2>
+  <p class="lead">Variação mensal das cotações (excluindo janeiro, mês de mudança de contrato). O Y+2 e o Y+3 deixaram de acompanhar o Y+1 depois de 2021.</p>
+  <div class="card"><div class="tblwrap"><table id="t-reg"></table></div>
+  <p class="note">Beta Y+2 / Y+3: variação do Y+2 (ou Y+3) por cada 1 €/MWh de variação do Y+1 no mesmo mês.</p></div>
+</section>
+
+<section id="s-conc">
+  <h2>7. Conclusões e implicações para o MtM</h2>
+  <div class="conc">
+    <div class="card"><h3>O que os dados dizem</h3><ul id="conc-data"></ul></div>
+    <div class="card"><h3>O que isso implica (opções)</h3><ul id="conc-impl"></ul></div>
+    <div class="card"><h3>Limites da análise</h3><ul id="conc-lim"></ul></div>
+  </div>
+</section>
+
+<section id="s-tab">
+  <h2>8. Dados por ano de entrega</h2>
+  <div class="card"><div class="tblwrap"><table id="t-year"></table></div>
+  <p class="note">Médias = média das cotações mensais feitas durante o ano (nº de meses entre parênteses quando incompleto). Dezembro = cotação a ~15/12. 2026 só até 15/12.</p></div>
+</section>
+
+<footer>
+  <p><b>Fontes.</b> Spot: ficheiros históricos de preços da OMIE (preço marginal do sistema português, média aritmética de todos os períodos; 2016-2017 validado contra o relatório de preços OMIE 2017). Futuros: preço de referência de fecho dos contratos anuais base (FPB YR-xx), página de dados de mercado do OMIP, último dia útil de cada mês (dezembro ~15/12). Análise de 2026-12-15. Esta análise é histórica e informativa, não é aconselhamento contabilístico ou financeiro.</p>
+</footer>
+</div>
+<div id="tipbox"></div>
+
+<script>
+const D = {"monthly": [{"m": "2010-01", "spot": 27.71, "y1": 42.9, "y2": 45.9, "y3": null}, {"m": "2010-02", "spot": 27.8, "y1": 40.65, "y2": 43.6, "y3": null}, {"m": "2010-03", "spot": 20.1, "y1": 40.25, "y2": 43.1, "y3": null}, {"m": "2010-04", "spot": 26.16, "y1": 43.93, "y2": 46.55, "y3": null}, {"m": "2010-05", "spot": 37.14, "y1": 46.41, "y2": 48.06, "y3": null}, {"m": "2010-06", "spot": 40.8, "y1": 46.86, "y2": 48.46, "y3": null}, {"m": "2010-07", "spot": 43.98, "y1": 45.65, "y2": 47.28, "y3": null}, {"m": "2010-08", "spot": 44.45, "y1": 46.4, "y2": 48.12, "y3": null}, {"m": "2010-09", "spot": 48.4, "y1": 46.42, "y2": 48.35, "y3": null}, {"m": "2010-10", "spot": 44.19, "y1": 45.9, "y2": 47.7, "y3": null}, {"m": "2010-11", "spot": 41.5, "y1": 47.13, "y2": 48.43, "y3": null}, {"m": "2010-12", "spot": 44.98, "y1": 47.41, "y2": 47.86, "y3": null}, {"m": "2011-01", "spot": 41.26, "y1": 48.43, "y2": 49.68, "y3": null}, {"m": "2011-02", "spot": 47.91, "y1": 51.13, "y2": 52.18, "y3": null}, {"m": "2011-03", "spot": 47.32, "y1": 53.88, "y2": 54.83, "y3": null}, {"m": "2011-04", "spot": 46.85, "y1": 54.13, "y2": 55.28, "y3": null}, {"m": "2011-05", "spot": 49.02, "y1": 53.78, "y2": 55.28, "y3": null}, {"m": "2011-06", "spot": 50.64, "y1": 53.43, "y2": 54.08, "y3": null}, {"m": "2011-07", "spot": 51.15, "y1": 53.58, "y2": 54.18, "y3": null}, {"m": "2011-08", "spot": 53.6, "y1": 54.53, "y2": 54.48, "y3": null}, {"m": "2011-09", "spot": 58.56, "y1": 53.83, "y2": 52.88, "y3": null}, {"m": "2011-10", "spot": 59.22, "y1": 54.39, "y2": 53.28, "y3": null}, {"m": "2011-11", "spot": 49.1, "y1": 53.8, "y2": 53.64, "y3": null}, {"m": "2011-12", "spot": 50.66, "y1": 53.0, "y2": 53.64, "y3": null}, {"m": "2012-01", "spot": 51.95, "y1": 52.49, "y2": 53.34, "y3": null}, {"m": "2012-02", "spot": 55.26, "y1": 52.79, "y2": 53.09, "y3": null}, {"m": "2012-03", "spot": 49.13, "y1": 52.47, "y2": 52.29, "y3": null}, {"m": "2012-04", "spot": 43.98, "y1": 51.54, "y2": 51.34, "y3": null}, {"m": "2012-05", "spot": 44.52, "y1": 50.65, "y2": 49.9, "y3": null}, {"m": "2012-06", "spot": 53.53, "y1": 53.05, "y2": 52.2, "y3": null}, {"m": "2012-07", "spot": 50.35, "y1": 53.05, "y2": 52.53, "y3": null}, {"m": "2012-08", "spot": 49.34, "y1": 53.3, "y2": 53.18, "y3": null}, {"m": "2012-09", "spot": 48.49, "y1": 54.19, "y2": 56.03, "y3": 56.13}, {"m": "2012-10", "spot": 46.11, "y1": 54.08, "y2": 56.25, "y3": 56.35}, {"m": "2012-11", "spot": 42.39, "y1": 54.53, "y2": 55.83, "y3": 55.93}, {"m": "2012-12", "spot": 42.18, "y1": 53.32, "y2": 54.12, "y3": 54.22}, {"m": "2013-01", "spot": 48.53, "y1": 51.56, "y2": 51.63, "y3": 51.86}, {"m": "2013-02", "spot": 43.74, "y1": 52.01, "y2": 52.23, "y3": 52.46}, {"m": "2013-03", "spot": 22.82, "y1": 51.53, "y2": 51.98, "y3": 52.21}, {"m": "2013-04", "spot": 16.08, "y1": 51.0, "y2": 51.1, "y3": 51.33}, {"m": "2013-05", "spot": 43.25, "y1": 49.83, "y2": 50.63, "y3": 50.91}, {"m": "2013-06", "spot": 41.7, "y1": 46.55, "y2": 47.88, "y3": 48.16}, {"m": "2013-07", "spot": 51.4, "y1": 46.75, "y2": 48.18, "y3": 48.46}, {"m": "2013-08", "spot": 48.12, "y1": 46.8, "y2": 48.28, "y3": 48.56}, {"m": "2013-09", "spot": 50.68, "y1": 47.88, "y2": 49.88, "y3": 50.17}, {"m": "2013-10", "spot": 51.58, "y1": 49.45, "y2": 51.16, "y3": 51.39}, {"m": "2013-11", "spot": 42.1, "y1": 50.0, "y2": 51.78, "y3": 52.01}, {"m": "2013-12", "spot": 62.99, "y1": 50.53, "y2": 51.88, "y3": 52.11}, {"m": "2014-01", "spot": 31.47, "y1": 49.85, "y2": 50.54, "y3": 50.54}, {"m": "2014-02", "spot": 15.39, "y1": 49.25, "y2": 49.64, "y3": 49.44}, {"m": "2014-03", "spot": 26.2, "y1": 47.78, "y2": 47.82, "y3": 47.62}, {"m": "2014-04", "spot": 26.36, "y1": 48.45, "y2": 48.8, "y3": 48.6}, {"m": "2014-05", "spot": 42.47, "y1": 49.4, "y2": 49.5, "y3": 49.3}, {"m": "2014-06", "spot": 51.19, "y1": 47.24, "y2": 48.55, "y3": 48.35}, {"m": "2014-07", "spot": 48.27, "y1": 48.1, "y2": 48.45, "y3": 48.25}, {"m": "2014-08", "spot": 49.91, "y1": 48.2, "y2": 48.6, "y3": 48.4}, {"m": "2014-09", "spot": 58.91, "y1": 47.7, "y2": 48.4, "y3": 48.2}, {"m": "2014-10", "spot": 55.39, "y1": 47.75, "y2": 47.9, "y3": 48.3}, {"m": "2014-11", "spot": 46.96, "y1": 47.6, "y2": 48.08, "y3": 49.03}, {"m": "2014-12", "spot": 47.69, "y1": 47.13, "y2": 47.63, "y3": 48.58}, {"m": "2015-01", "spot": 51.82, "y1": 45.23, "y2": 46.18, "y3": 46.18}, {"m": "2015-02", "spot": 42.57, "y1": 45.46, "y2": 46.11, "y3": 46.11}, {"m": "2015-03", "spot": 43.22, "y1": 45.63, "y2": 46.16, "y3": 46.16}, {"m": "2015-04", "spot": 45.49, "y1": 46.68, "y2": 46.58, "y3": 46.58}, {"m": "2015-05", "spot": 45.18, "y1": 47.73, "y2": 47.45, "y3": 47.45}, {"m": "2015-06", "spot": 54.74, "y1": 48.59, "y2": 48.29, "y3": 48.52}, {"m": "2015-07", "spot": 59.61, "y1": 48.15, "y2": 47.72, "y3": 47.95}, {"m": "2015-08", "spot": 55.59, "y1": 47.5, "y2": 47.25, "y3": 47.48}, {"m": "2015-09", "spot": 51.92, "y1": 46.6, "y2": 46.74, "y3": 47.58}, {"m": "2015-10", "spot": 49.89, "y1": 47.28, "y2": 46.55, "y3": 47.27}, {"m": "2015-11", "spot": 51.46, "y1": 47.55, "y2": 45.9, "y3": 46.2}, {"m": "2015-12", "spot": 52.92, "y1": 46.5, "y2": 44.5, "y3": 45.62}, {"m": "2016-01", "spot": 36.39, "y1": 41.75, "y2": 41.88, "y3": 41.78}, {"m": "2016-02", "spot": 27.35, "y1": 40.2, "y2": 40.28, "y3": 40.35}, {"m": "2016-03", "spot": 27.7, "y1": 41.85, "y2": 41.92, "y3": 42.1}, {"m": "2016-04", "spot": 23.5, "y1": 42.55, "y2": 42.6, "y3": 42.88}, {"m": "2016-05", "spot": 24.93, "y1": 43.9, "y2": 43.4, "y3": 43.2}, {"m": "2016-06", "spot": 38.28, "y1": 43.6, "y2": 42.7, "y3": 42.95}, {"m": "2016-07", "spot": 40.36, "y1": 42.25, "y2": 41.4, "y3": 41.8}, {"m": "2016-08", "spot": 41.14, "y1": 41.5, "y2": 41.4, "y3": 41.7}, {"m": "2016-09", "spot": 43.61, "y1": 43.07, "y2": 41.32, "y3": 41.57}, {"m": "2016-10", "spot": 52.78, "y1": 44.57, "y2": 42.22, "y3": 42.47}, {"m": "2016-11", "spot": 56.25, "y1": 44.32, "y2": 41.82, "y3": 42.07}, {"m": "2016-12", "spot": 60.27, "y1": 44.2, "y2": 42.07, "y3": 42.32}, {"m": "2017-01", "spot": 71.52, "y1": 43.07, "y2": 42.42, "y3": 42.04}, {"m": "2017-02", "spot": 51.39, "y1": 43.85, "y2": 43.15, "y3": 42.77}, {"m": "2017-03", "spot": 43.95, "y1": 43.78, "y2": 42.43, "y3": 42.03}, {"m": "2017-04", "spot": 44.18, "y1": 44.23, "y2": 42.93, "y3": 42.33}, {"m": "2017-05", "spot": 47.12, "y1": 45.31, "y2": 43.78, "y3": 43.61}, {"m": "2017-06", "spot": 50.22, "y1": 44.55, "y2": 43.88, "y3": 43.48}, {"m": "2017-07", "spot": 48.6, "y1": 44.85, "y2": 43.96, "y3": 43.56}, {"m": "2017-08", "spot": 47.43, "y1": 45.55, "y2": 44.28, "y3": 43.88}, {"m": "2017-09", "spot": 49.16, "y1": 48.13, "y2": 46.43, "y3": 46.03}, {"m": "2017-10", "spot": 56.97, "y1": 50.63, "y2": 45.91, "y3": 45.51}, {"m": "2017-11", "spot": 59.36, "y1": 52.65, "y2": 49.23, "y3": 47.77}, {"m": "2017-12", "spot": 59.49, "y1": 52.68, "y2": 49.03, "y3": 47.57}, {"m": "2018-01", "spot": 51.63, "y1": 49.28, "y2": 47.33, "y3": 46.83}, {"m": "2018-02", "spot": 54.98, "y1": 48.48, "y2": 46.51, "y3": 45.81}, {"m": "2018-03", "spot": 39.75, "y1": 50.03, "y2": 46.98, "y3": 46.28}, {"m": "2018-04", "spot": 42.66, "y1": 51.63, "y2": 47.13, "y3": 46.33}, {"m": "2018-05", "spot": 55.08, "y1": 54.78, "y2": 50.38, "y3": 49.13}, {"m": "2018-06", "spot": 58.48, "y1": 53.58, "y2": 48.33, "y3": 48.03}, {"m": "2018-07", "spot": 61.84, "y1": 55.98, "y2": 49.83, "y3": 49.1}, {"m": "2018-08", "spot": 64.29, "y1": 61.63, "y2": 55.28, "y3": 52.0}, {"m": "2018-09", "spot": 71.3, "y1": 59.92, "y2": 53.43, "y3": 50.03}, {"m": "2018-10", "spot": 65.38, "y1": 60.3, "y2": 53.63, "y3": 50.63}, {"m": "2018-11", "spot": 62.01, "y1": 61.18, "y2": 54.23, "y3": 51.4}, {"m": "2018-12", "spot": 61.87, "y1": 62.46, "y2": 55.28, "y3": 53.13}, {"m": "2019-01", "spot": 62.69, "y1": 55.53, "y2": 51.93, "y3": 49.48}, {"m": "2019-02", "spot": 54.71, "y1": 54.38, "y2": 51.38, "y3": 49.16}, {"m": "2019-03", "spot": 49.2, "y1": 53.53, "y2": 50.53, "y3": 47.73}, {"m": "2019-04", "spot": 50.65, "y1": 55.81, "y2": 50.98, "y3": 48.58}, {"m": "2019-05", "spot": 48.75, "y1": 55.65, "y2": 51.93, "y3": 49.23}, {"m": "2019-06", "spot": 47.21, "y1": 56.15, "y2": 52.28, "y3": 49.83}, {"m": "2019-07", "spot": 51.46, "y1": 57.1, "y2": 53.08, "y3": 49.66}, {"m": "2019-08", "spot": 44.96, "y1": 56.7, "y2": 53.03, "y3": 49.28}, {"m": "2019-09", "spot": 42.14, "y1": 55.83, "y2": 52.83, "y3": 49.26}, {"m": "2019-10", "spot": 47.2, "y1": 54.6, "y2": 52.58, "y3": 48.58}, {"m": "2019-11", "spot": 42.13, "y1": 51.15, "y2": 50.43, "y3": 47.55}, {"m": "2019-12", "spot": 33.68, "y1": 48.05, "y2": 49.03, "y3": 46.76}, {"m": "2020-01", "spot": 40.92, "y1": 45.13, "y2": 45.03, "y3": 43.53}, {"m": "2020-02", "spot": 36.04, "y1": 43.53, "y2": 44.38, "y3": 43.53}, {"m": "2020-03", "spot": 27.86, "y1": 39.41, "y2": 41.27, "y3": 40.63}, {"m": "2020-04", "spot": 17.77, "y1": 41.43, "y2": 43.48, "y3": 42.58}, {"m": "2020-05", "spot": 21.36, "y1": 40.73, "y2": 42.86, "y3": 42.54}, {"m": "2020-06", "spot": 30.64, "y1": 43.53, "y2": 44.33, "y3": 43.18}, {"m": "2020-07", "spot": 34.63, "y1": 43.58, "y2": 45.28, "y3": 43.73}, {"m": "2020-08", "spot": 36.11, "y1": 45.35, "y2": 46.63, "y3": 43.48}, {"m": "2020-09", "spot": 41.93, "y1": 45.24, "y2": 44.43, "y3": 41.63}, {"m": "2020-10", "spot": 36.43, "y1": 43.49, "y2": 43.23, "y3": 41.83}, {"m": "2020-11", "spot": 42.09, "y1": 45.69, "y2": 45.46, "y3": 43.13}, {"m": "2020-12", "spot": 42.03, "y1": 50.25, "y2": 49.38, "y3": 46.98}, {"m": "2021-01", "spot": 60.69, "y1": 47.28, "y2": 43.28, "y3": 42.15}, {"m": "2021-02", "spot": 28.19, "y1": 47.63, "y2": 43.18, "y3": 42.18}, {"m": "2021-03", "spot": 45.39, "y1": 51.78, "y2": 44.66, "y3": 41.18}, {"m": "2021-04", "spot": 64.93, "y1": 58.78, "y2": 50.33, "y3": 43.78}, {"m": "2021-05", "spot": 67.12, "y1": 62.63, "y2": 53.03, "y3": 44.53}, {"m": "2021-06", "spot": 83.29, "y1": 73.19, "y2": 54.42, "y3": 46.89}, {"m": "2021-07", "spot": 92.6, "y1": 73.12, "y2": 55.07, "y3": 48.94}, {"m": "2021-08", "spot": 105.99, "y1": 89.87, "y2": 59.42, "y3": 50.04}, {"m": "2021-09", "spot": 156.53, "y1": 135.5, "y2": 79.32, "y3": 57.67}, {"m": "2021-10", "spot": 199.92, "y1": 112.0, "y2": 70.07, "y3": 55.04}, {"m": "2021-11", "spot": 193.5, "y1": 154.65, "y2": 79.77, "y3": 62.79}, {"m": "2021-12", "spot": 239.27, "y1": 201.5, "y2": 89.07, "y3": 66.54}, {"m": "2022-01", "spot": 201.89, "y1": 124.57, "y2": 79.54, "y3": 56.04}, {"m": "2022-02", "spot": 200.72, "y1": 144.6, "y2": 92.04, "y3": 62.17}, {"m": "2022-03", "spot": 283.29, "y1": 136.5, "y2": 92.79, "y3": 62.04}, {"m": "2022-04", "spot": 192.01, "y1": 135.5, "y2": 94.89, "y3": 67.29}, {"m": "2022-05", "spot": 187.15, "y1": 155.0, "y2": 105.04, "y3": 70.29}, {"m": "2022-06", "spot": 169.82, "y1": 180.53, "y2": 110.04, "y3": 75.54}, {"m": "2022-07", "spot": 143.8, "y1": 211.0, "y2": 146.54, "y3": 80.54}, {"m": "2022-08", "spot": 157.27, "y1": 258.5, "y2": 169.79, "y3": 85.04}, {"m": "2022-09", "spot": 141.25, "y1": 198.13, "y2": 105.54, "y3": 80.04}, {"m": "2022-10", "spot": 127.22, "y1": 210.25, "y2": 133.54, "y3": 86.29}, {"m": "2022-11", "spot": 115.38, "y1": 205.0, "y2": 153.54, "y3": 95.04}, {"m": "2022-12", "spot": 96.55, "y1": 203.47, "y2": 160.62, "y3": 97.04}, {"m": "2023-01", "spot": 69.35, "y1": 118.54, "y2": 89.54, "y3": 66.04}, {"m": "2023-02", "spot": 134.23, "y1": 107.79, "y2": 90.04, "y3": 64.54}, {"m": "2023-03", "spot": 89.96, "y1": 104.29, "y2": 91.04, "y3": 63.79}, {"m": "2023-04", "spot": 76.96, "y1": 105.04, "y2": 92.54, "y3": 62.98}, {"m": "2023-05", "spot": 76.09, "y1": 97.15, "y2": 80.29, "y3": 70.04}, {"m": "2023-06", "spot": 95.59, "y1": 93.53, "y2": 74.03, "y3": 63.53}, {"m": "2023-07", "spot": 93.8, "y1": 102.43, "y2": 77.53, "y3": 65.03}, {"m": "2023-08", "spot": 97.86, "y1": 106.18, "y2": 80.3, "y3": 66.03}, {"m": "2023-09", "spot": 104.15, "y1": 110.9, "y2": 88.03, "y3": 70.03}, {"m": "2023-10", "spot": 89.85, "y1": 114.02, "y2": 92.75, "y3": 77.95}, {"m": "2023-11", "spot": 63.26, "y1": 91.88, "y2": 83.7, "y3": 78.9}, {"m": "2023-12", "spot": 72.2, "y1": 77.35, "y2": 68.05, "y3": 67.2}, {"m": "2024-01", "spot": 74.08, "y1": 61.4, "y2": 59.35, "y3": 57.73}, {"m": "2024-02", "spot": 39.86, "y1": 56.0, "y2": 52.95, "y3": 51.54}, {"m": "2024-03", "spot": 19.26, "y1": 58.05, "y2": 53.33, "y3": 52.49}, {"m": "2024-04", "spot": 13.23, "y1": 63.25, "y2": 55.24, "y3": 53.44}, {"m": "2024-05", "spot": 30.74, "y1": 74.95, "y2": 58.2, "y3": 54.85}, {"m": "2024-06", "spot": 58.11, "y1": 70.5, "y2": 57.95, "y3": 55.58}, {"m": "2024-07", "spot": 74.12, "y1": 79.88, "y2": 64.08, "y3": 57.15}, {"m": "2024-08", "spot": 91.11, "y1": 81.68, "y2": 65.25, "y3": 58.65}, {"m": "2024-09", "spot": 73.63, "y1": 70.38, "y2": 63.25, "y3": 58.15}, {"m": "2024-10", "spot": 69.41, "y1": 69.85, "y2": 63.25, "y3": 60.15}, {"m": "2024-11", "spot": 104.6, "y1": 74.65, "y2": 62.95, "y3": 59.43}, {"m": "2024-12", "spot": 111.54, "y1": 68.9, "y2": 60.75, "y3": 57.8}, {"m": "2025-01", "spot": 96.73, "y1": 66.4, "y2": 62.0, "y3": 59.68}, {"m": "2025-02", "spot": 108.22, "y1": 61.51, "y2": 58.51, "y3": 57.31}, {"m": "2025-03", "spot": 52.53, "y1": 61.0, "y2": 57.0, "y3": 56.55}, {"m": "2025-04", "spot": 25.91, "y1": 63.05, "y2": 58.7, "y3": 57.25}, {"m": "2025-05", "spot": 25.79, "y1": 62.55, "y2": 58.85, "y3": 58.05}, {"m": "2025-06", "spot": 74.17, "y1": 62.7, "y2": 61.13, "y3": 60.33}, {"m": "2025-07", "spot": 70.1, "y1": 64.65, "y2": 61.95, "y3": 60.55}, {"m": "2025-08", "spot": 68.68, "y1": 62.4, "y2": 60.0, "y3": 59.9}, {"m": "2025-09", "spot": 61.19, "y1": 61.6, "y2": 59.5, "y3": 59.5}, {"m": "2025-10", "spot": 76.5, "y1": 63.35, "y2": 59.48, "y3": 59.48}, {"m": "2025-11", "spot": 59.09, "y1": 58.15, "y2": 57.75, "y3": 56.75}, {"m": "2025-12", "spot": 77.91, "y1": 57.78, "y2": 56.05, "y3": 56.55}, {"m": "2026-01", "spot": 71.19, "y1": 56.43, "y2": 55.98, "y3": 55.88}, {"m": "2026-02", "spot": 10.64, "y1": 54.55, "y2": 53.88, "y3": 53.53}, {"m": "2026-03", "spot": 40.8, "y1": 56.45, "y2": 56.0, "y3": 54.3}, {"m": "2026-04", "spot": 42.42, "y1": 60.1, "y2": 56.0, "y3": 54.5}, {"m": "2026-05", "spot": 54.08, "y1": 61.3, "y2": 57.0, "y3": 54.15}, {"m": "2026-06", "spot": 70.25, "y1": 61.05, "y2": 57.5, "y3": 53.2}, {"m": "2026-07", "spot": 106.98, "y1": 68.2, "y2": 57.0, "y3": 53.6}, {"m": "2026-08", "spot": 121.36, "y1": 78.45, "y2": 59.35, "y3": 54.85}, {"m": "2026-09", "spot": 143.9, "y1": 91.95, "y2": 61.2, "y3": 58.25}, {"m": "2026-10", "spot": 168.93, "y1": 135.25, "y2": 78.45, "y3": 69.85}, {"m": "2026-11", "spot": 169.16, "y1": 123.3, "y2": 69.2, "y3": 62.85}, {"m": "2026-12", "spot": 218.54, "y1": 111.75, "y2": 72.2, "y3": 63.6}], "yearly": [{"T": 2011, "real": 50.452356164383566, "d1": 47.41, "a1": 44.9925, "n1": 12, "d2": null, "a2": null, "n2": 0, "d3": null, "a3": null, "n3": 0}, {"T": 2012, "real": 48.074371584699456, "d1": 53.0, "a1": 53.159166666666664, "n1": 12, "d2": 47.86, "a2": 46.950833333333335, "n2": 12, "d3": null, "a3": null, "n3": 0}, {"T": 2013, "real": 43.646328767123286, "d1": 53.32, "a1": 52.955, "n1": 12, "d2": 53.64, "a2": 53.619166666666665, "n2": 12, "d3": null, "a3": null, "n3": 0}, {"T": 2014, "real": 41.85457534246575, "d1": 50.53, "a1": 49.490833333333335, "n1": 12, "d2": 54.12, "a2": 53.34166666666667, "n2": 12, "d3": null, "a3": null, "n3": 0}, {"T": 2015, "real": 50.42572602739726, "d1": 47.13, "a1": 48.204166666666666, "n1": 12, "d2": 51.88, "a2": 50.55083333333334, "n2": 12, "d3": 54.22, "a3": 55.6575, "n3": 4}, {"T": 2016, "real": 39.43448087431694, "d1": 46.5, "a1": 46.90833333333333, "n1": 12, "d2": 47.63, "a2": 48.659166666666664, "n2": 12, "d3": 52.11, "a3": 50.8025, "n3": 12}, {"T": 2017, "real": 52.47671232876712, "d1": 44.2, "a1": 42.81333333333333, "n1": 12, "d2": 44.5, "a2": 46.619166666666665, "n2": 12, "d3": 48.58, "a3": 48.7175, "n3": 12}, {"T": 2018, "real": 57.446520547945205, "d1": 52.68, "a1": 46.60666666666667, "n1": 12, "d2": 42.07, "a2": 41.917500000000004, "n2": 12, "d3": 45.62, "a3": 46.925, "n3": 12}, {"T": 2019, "real": 47.868273972602736, "d1": 62.46, "a1": 55.770833333333336, "n1": 12, "d2": 49.03, "a2": 44.785833333333336, "n2": 12, "d3": 42.32, "a3": 42.09916666666667, "n3": 12}, {"T": 2020, "real": 33.982513661202184, "d1": 48.05, "a1": 54.54, "n1": 12, "d2": 55.28, "a2": 50.695, "n2": 12, "d3": 47.57, "a3": 44.215, "n3": 12}, {"T": 2021, "real": 111.99232876712328, "d1": 50.25, "a1": 43.946666666666665, "n1": 12, "d2": 49.03, "a2": 51.6675, "n2": 12, "d3": 53.13, "a3": 49.05833333333334, "n3": 12}, {"T": 2022, "real": 167.9074794520548, "d1": 201.5, "a1": 92.3275, "n1": 12, "d2": 49.38, "a2": 44.64666666666667, "n2": 12, "d3": 46.76, "a3": 48.75833333333333, "n3": 12}, {"T": 2023, "real": 88.27301369863014, "d1": 203.47, "a1": 180.25416666666666, "n1": 12, "d2": 89.07, "a2": 60.135, "n2": 12, "d3": 46.98, "a3": 43.064166666666665, "n3": 12}, {"T": 2024, "real": 63.44562841530054, "d1": 77.35, "a1": 102.425, "n1": 12, "d2": 160.62, "a2": 120.32583333333334, "n2": 12, "d3": 66.54, "a3": 50.14416666666666, "n3": 12}, {"T": 2025, "real": 66.18191780821918, "d1": 68.9, "a1": 69.12416666666667, "n1": 12, "d2": 68.05, "a2": 83.98666666666666, "n2": 12, "d3": 97.04, "a3": 76.44666666666667, "n3": 12}, {"T": 2026, "real": 96.88097421203439, "d1": 57.78, "a1": 62.095, "n1": 12, "d2": 60.75, "a2": 59.7125, "n2": 12, "d3": 67.2, "a3": 68.005, "n3": 12}, {"T": 2027, "real": null, "d1": 111.75, "a1": 79.89833333333334, "n1": 12, "d2": 56.05, "a2": 59.24333333333333, "n2": 12, "d3": 57.8, "a3": 56.413333333333334, "n3": 12}, {"T": 2028, "real": null, "d1": null, "a1": null, "n1": 0, "d2": 72.2, "a2": 61.14666666666667, "n2": 12, "d3": 56.55, "a3": 58.49166666666667, "n3": 12}, {"T": 2029, "real": null, "d1": null, "a1": null, "n1": 0, "d2": null, "a2": null, "n2": 0, "d3": 63.6, "a3": 57.38, "n3": 12}], "horizon": {"dec_all": {"Y1": {"n": 10, "mae": 27.59222537615091, "rmse": 43.54721076855527, "bias": 12.635113047383788, "corr": 0.714705975553141}, "Y2": {"n": 10, "mae": 33.53372126656187, "rmse": 53.18097971018246, "bias": -7.434886952616212, "corr": -0.04003859433288957}, "Y3": {"n": 10, "mae": 30.278978800808446, "rmse": 46.194715874524945, "bias": -18.235886952616212, "corr": -0.0657404468943923}, "naive": {"n": 10, "mae": 29.35903979339771, "rmse": 40.960631362817566, "bias": -1.5756191780821915, "corr": 0.44384383887745843}}, "dec_ex": {"Y1": {"n": 8, "mae": 22.573425555805073, "rmse": 41.867384469981666, "bias": 19.312617336626992, "corr": 0.8432761825800456}, "Y2": {"n": 8, "mae": 19.230925555805076, "rmse": 35.82797056824423, "bias": 13.392617336626994, "corr": 0.4578976983289382}, "Y3": {"n": 8, "mae": 15.347497473613297, "rmse": 19.99384974750337, "bias": -0.2936326633730051, "corr": 0.2660067029639139}, "naive": {"n": 8, "mae": 19.95817901789056, "rmse": 30.752434634163013, "bias": 14.771096751253836, "corr": 0.8456722057637681}}, "avg_all": {"Y1": {"n": 10, "mae": 33.3965545998952, "rmse": 45.91615037092147, "bias": 0.5707797140504554, "corr": 0.3284713842782398}, "Y2": {"n": 10, "mae": 33.68147880080844, "rmse": 48.811671074529016, "bias": -13.557053619282877, "corr": -0.09308720957656139}, "Y3": {"n": 10, "mae": 29.25085448386855, "rmse": 45.68959718843464, "bias": -22.87780361928288, "corr": 0.008219973433441935}, "naive": {"n": 10, "mae": 29.35903979339771, "rmse": 40.960631362817566, "bias": -1.5756191780821915, "corr": 0.44384383887745843}}, "avg_ex": {"Y1": {"n": 8, "mae": 23.792488055805073, "rmse": 36.64079561122442, "bias": 18.666679836626994, "corr": 0.8391244882867943}, "Y2": {"n": 8, "mae": 19.153643306946627, "rmse": 24.98369317320521, "bias": 6.001888169960328, "corr": 0.3810361255053426}, "Y3": {"n": 8, "mae": 13.803175410771765, "rmse": 18.432939640536905, "bias": -5.8368618300396715, "corr": 0.17008277029236202}, "naive": {"n": 8, "mae": 19.95817901789056, "rmse": 30.752434634163013, "bias": 14.771096751253836, "corr": 0.8456722057637681}}}, "estim": {"all": {"Y+1 de dezembro": {"n": 15, "mae": 20.36900401726676, "rmse": 35.75548267672558, "bias": 9.552518172517905, "corr": 0.7449107275566863}, "Y+1 média Out-Dez": {"n": 15, "mae": 20.929112388651845, "rmse": 36.69121445743599, "bias": 7.926740394740127, "corr": 0.6260639392169813}, "Y+1 média dos 12 meses": {"n": 15, "mae": 24.245112388651844, "rmse": 37.67270713344096, "bias": 1.3370737280734597, "corr": 0.4031446676613437}, "Spot do ano anterior": {"n": 15, "mae": 21.592514200164683, "rmse": 33.71648958556437, "bias": -1.92386301369863, "corr": 0.5142673753232758}, "50% Y+1 dez + 50% spot ano anterior": {"n": 15, "mae": 18.560052259400653, "rmse": 32.273155987049364, "bias": 3.8143275794096376, "corr": 0.6636081298518455}}, "ex": {"Y+1 de dezembro": {"n": 12, "mae": 7.916935386880256, "rmse": 8.971714210110038, "bias": 4.686716208798065, "corr": 0.6698700293963167}, "Y+1 média Out-Dez": {"n": 12, "mae": 9.883046497991367, "rmse": 12.398140381318948, "bias": 6.525605097686952, "corr": 0.6264926748601957}, "Y+1 média dos 12 meses": {"n": 12, "mae": 10.672490942435811, "rmse": 14.391591918658404, "bias": 5.975049542131397, "corr": 0.5436492673509798}, "Spot do ano anterior": {"n": 12, "mae": 9.194023454849418, "rmse": 11.174157629660895, "bias": 2.119379569329041, "corr": 0.5616735257993353}, "50% Y+1 dez + 50% spot ano anterior": {"n": 12, "mae": 8.328972571549768, "rmse": 9.687986115481637, "bias": 3.403047889063554, "corr": 0.6180336564165468}}}, "sig": {"p_corr": 0.0104, "p_incr": 0.13105, "corr_incr": 0.30796639454616204, "hit": 9, "n": 15, "within20": 7, "mean_pct": 15.179804739827638, "med_pct": 17.917109516927155, "medabs": 20.00656591211436}, "pcterr": {"2011": -6.030156757141302, "2012": 10.245850861768124, "2013": 22.163768422519503, "2014": 20.727541939081974, "2015": -6.535802827323945, "2016": 17.917109516927155, "2017": -15.772162472590567, "2018": -8.297318101219098, "2019": 30.483083713753278, "2020": 41.39625008040135, "2021": -55.130855342342436, "2022": 20.00656591211436, "2023": 130.50079687395737, "2024": 21.915413137189876, "2025": 4.1069861403189245}, "rng": [{"T": 2011, "min": 40.25, "max": 47.41, "dec": 47.41, "real": 50.452356164383566}, {"T": 2012, "min": 48.43, "max": 54.53, "dec": 53.0, "real": 48.074371584699456}, {"T": 2013, "min": 50.65, "max": 54.53, "dec": 53.32, "real": 43.646328767123286}, {"T": 2014, "min": 46.55, "max": 52.01, "dec": 50.53, "real": 41.85457534246575}, {"T": 2015, "min": 47.13, "max": 49.85, "dec": 47.13, "real": 50.42572602739726}, {"T": 2016, "min": 45.23, "max": 48.59, "dec": 46.5, "real": 39.43448087431694}, {"T": 2017, "min": 40.2, "max": 44.57, "dec": 44.2, "real": 52.47671232876712}, {"T": 2018, "min": 43.07, "max": 52.68, "dec": 52.68, "real": 57.446520547945205}, {"T": 2019, "min": 48.48, "max": 62.46, "dec": 62.46, "real": 47.868273972602736}, {"T": 2020, "min": 48.05, "max": 57.1, "dec": 48.05, "real": 33.982513661202184}, {"T": 2021, "min": 39.41, "max": 50.25, "dec": 50.25, "real": 111.99232876712328}, {"T": 2022, "min": 47.28, "max": 201.5, "dec": 201.5, "real": 167.9074794520548}, {"T": 2023, "min": 124.57, "max": 258.5, "dec": 203.47, "real": 88.27301369863014}, {"T": 2024, "min": 77.35, "max": 118.54, "dec": 77.35, "real": 63.44562841530054}, {"T": 2025, "min": 56.0, "max": 81.68, "dec": 68.9, "real": 66.18191780821918}], "reg": [{"lab": "2010-2016", "n": 77, "sd1": 1.1590103286042948, "sd2": 1.1224558646808873, "sd3": 0.8818777550376473, "b21": 0.8593034426084397, "b31": 0.708489677106356}, {"lab": "2017-2020", "n": 44, "sd1": 1.9477404131305984, "sd2": 1.660223445954149, "sd3": 1.3144502040180048, "b21": 0.7495998516785636, "b31": 0.5439157379137788}, {"lab": "2021-2023", "n": 33, "sd1": 21.701437313018516, "sd2": 16.081545166727444, "sd3": 4.374201687627174, "b21": 0.5806604381512032, "b31": 0.11522523534698326}, {"lab": "2024-2026", "n": 33, "sd1": 9.507994094382171, "sd2": 4.052605460599853, "sd3": 2.9095285024415443, "b21": 0.3587276766071427, "b31": 0.25103718648231954}], "cur": {"y1_2027": 111.75, "y2_2028": 72.2, "y3_2029": 63.6, "real2026": 96.88097421203439, "spot_nov": 169.16, "spot_dec": 218.54}, "kpi": {"corr15": 0.7449107275566863, "mae15": 20.36900401726676, "mae15_ex": 7.916935386880256, "naive15": 21.592514200164683}};
+const NS='http://www.w3.org/2000/svg';
+const nf=(v,d=1)=>v==null||isNaN(v)?'–':v.toLocaleString('pt-PT',{minimumFractionDigits:d,maximumFractionDigits:d});
+const sg=(v,d=1)=>v==null?'–':(v>0?'+':v<0?'−':'')+nf(Math.abs(v),d);
+const cv=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function el(tag,attrs,parent,txt){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(txt!=null)e.textContent=txt;if(parent)parent.appendChild(e);return e;}
+function h(tag,props,parent,html){const e=document.createElement(tag);if(props)for(const k in props)e[k]=props[k];if(html!=null)e.innerHTML=html;if(parent)parent.appendChild(e);return e;}
+function niceTicks(lo,hi,n){const span=hi-lo,step0=span/n,mag=Math.pow(10,Math.floor(Math.log10(step0)));const f=step0/mag;const step=(f<1.5?1:f<3?2:f<7?5:10)*mag;const t=[];for(let v=Math.ceil(lo/step)*step;v<=hi+1e-9;v+=step)t.push(Math.round(v*1e6)/1e6);return t;}
+
+/* ------- tooltip ------- */
+function tipFor(container){
+  let t=container.querySelector('.tip');
+  if(!t){t=h('div',{className:'tip'},container);}
+  return {show(html,x,y,W){t.innerHTML=html;t.style.display='block';const w=t.offsetWidth,hh=t.offsetHeight;let L=x+14;if(L+w>W)L=x-w-14;if(L<0)L=4;let T=Math.max(0,y-hh-8);t.style.left=L+'px';t.style.top=T+'px';},hide(){t.style.display='none';}};
+}
+
+/* ------- generic line chart ------- */
+function lineChart(box,cfg){
+  box.innerHTML='';
+  const W=Math.max(300,box.clientWidth),H=cfg.h||(W<520?250:300);
+  const m={l:46,r:cfg.rightPad||16,t:10,b:28};
+  const svg=el('svg',{viewBox:`0 0 ${W} ${H}`,width:W,height:H,role:'img','aria-label':cfg.aria||'Gráfico'},box);
+  const n=cfg.cats.length;
+  const x=i=>m.l+(n<=1?0:(i*(W-m.l-m.r)/(n-1)));
+  const ymin=cfg.ymin,ymax=cfg.ymax,y=v=>H-m.b-(v-ymin)/(ymax-ymin)*(H-m.t-m.b);
+  niceTicks(ymin,ymax,5).forEach(v=>{el('line',{x1:m.l,x2:W-m.r,y1:y(v),y2:y(v),style:'stroke:var(--grid);stroke-width:1'},svg);el('text',{x:m.l-6,y:y(v)+4,'text-anchor':'end'},svg,nf(v,0));});
+  const every=cfg.xEvery||1;
+  cfg.cats.forEach((c,i)=>{if(cfg.xTick?cfg.xTick(c,i):i%every===0){el('text',{x:x(i),y:H-8,'text-anchor':'middle'},svg,cfg.xFmt?cfg.xFmt(c):c);}});
+  const hidden=box._hidden||(box._hidden=new Set());
+  const gl=el('g',{},svg);
+  cfg.series.forEach(s=>{
+    if(hidden.has(s.key))return;
+    let d='',pen=false;
+    s.vals.forEach((v,i)=>{if(v==null){pen=false;return;}d+=(pen?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1);pen=true;});
+    el('path',{d,fill:'none',style:`stroke:var(${s.color});stroke-width:${s.w||2};stroke-linejoin:round;stroke-linecap:round`},gl);
+    if(cfg.markers){s.vals.forEach((v,i)=>{if(v!=null)el('circle',{cx:x(i),cy:y(v),r:3.5,style:`fill:var(${s.color});stroke:var(--card);stroke-width:2`},gl);});}
+  });
+  (cfg.annot||[]).forEach(a=>{const px=x(a.i),py=y(a.v);el('circle',{cx:px,cy:py,r:4,style:'fill:var(--s2);stroke:var(--card);stroke-width:2'},svg);const right=px<W*0.6;el('text',{x:px+(right?8:-8),y:py-6,'text-anchor':right?'start':'end',class:'t1'},svg,a.text);});
+  // legend
+  const lg=h('div',{className:'legend'});box.insertBefore(lg,svg);
+  cfg.series.forEach(s=>{const b=h('button',{type:'button',className:hidden.has(s.key)?'off':''},lg,`<span class="sw" style="background:var(${s.color})"></span>${s.name}`);b.onclick=()=>{hidden.has(s.key)?hidden.delete(s.key):hidden.add(s.key);lineChart(box,cfg);};});
+  // hover
+  const tp=tipFor(box);const cross=el('line',{y1:m.t,y2:H-m.b,style:'stroke:var(--text2);stroke-width:1;display:none'},svg);
+  const dots=cfg.series.map(s=>el('circle',{r:4.5},svg));
+  dots.forEach((d,k)=>d.setAttribute('style',`fill:var(${cfg.series[k].color});stroke:var(--card);stroke-width:2;display:none`));
+  const ov=el('rect',{x:m.l,y:m.t,width:W-m.l-m.r,height:H-m.t-m.b,fill:'transparent'},svg);
+  const move=ev=>{const r=svg.getBoundingClientRect();const px=((ev.touches?ev.touches[0].clientX:ev.clientX)-r.left)*(W/r.width);let i=Math.round((px-m.l)/((W-m.l-m.r)/(n-1)));i=Math.max(0,Math.min(n-1,i));
+    cross.setAttribute('x1',x(i));cross.setAttribute('x2',x(i));cross.style.display='block';
+    let rows='';cfg.series.forEach((s,k)=>{const v=s.vals[i];const d=dots[k];if(hidden.has(s.key)||v==null){d.style.display='none';return;}d.setAttribute('cx',x(i));d.setAttribute('cy',y(v));d.style.display='block';rows+=`<div class="r"><span><span class="sw" style="background:var(${s.color});display:inline-block;vertical-align:middle"></span> ${s.name}</span><em>${nf(v,cfg.dec??1)}</em></div>`;});
+    tp.show(`<b>${cfg.tipHead?cfg.tipHead(cfg.cats[i]):cfg.cats[i]}</b>${rows}`,x(i)*(box.clientWidth/W),m.t+40,box.clientWidth);};
+  const leave=()=>{cross.style.display='none';dots.forEach(d=>d.style.display='none');tp.hide();};
+  ov.addEventListener('mousemove',move);ov.addEventListener('mouseleave',leave);ov.addEventListener('touchstart',move,{passive:true});ov.addEventListener('touchmove',move,{passive:true});ov.addEventListener('touchend',leave);
+}
+
+/* ------- scatter ------- */
+function scatter(box,pts,cfg){
+  box.innerHTML='';
+  const W=Math.max(300,box.clientWidth),H=W<520?270:320,m={l:46,r:16,t:10,b:40};
+  const svg=el('svg',{viewBox:`0 0 ${W} ${H}`,width:W,height:H,role:'img','aria-label':'Dispersão do Y+1 de dezembro contra o OMIE realizado'},box);
+  const x=v=>m.l+(v-cfg.xmin)/(cfg.xmax-cfg.xmin)*(W-m.l-m.r),y=v=>H-m.b-(v-cfg.ymin)/(cfg.ymax-cfg.ymin)*(H-m.t-m.b);
+  niceTicks(cfg.ymin,cfg.ymax,5).forEach(v=>{el('line',{x1:m.l,x2:W-m.r,y1:y(v),y2:y(v),style:'stroke:var(--grid);stroke-width:1'},svg);el('text',{x:m.l-6,y:y(v)+4,'text-anchor':'end'},svg,nf(v,0));});
+  niceTicks(cfg.xmin,cfg.xmax,6).forEach(v=>{el('text',{x:x(v),y:H-m.b+14,'text-anchor':'middle'},svg,nf(v,0));});
+  el('text',{x:(m.l+W-m.r)/2,y:H-4,'text-anchor':'middle'},svg,cfg.xl);
+  const yl=el('text',{x:12,y:(m.t+H-m.b)/2,'text-anchor':'middle',transform:`rotate(-90 12 ${(m.t+H-m.b)/2})`},svg,cfg.yl);
+  const lo=Math.max(cfg.xmin,cfg.ymin),hi=Math.min(cfg.xmax,cfg.ymax);
+  el('line',{x1:x(lo),y1:y(lo),x2:x(hi),y2:y(hi),style:'stroke:var(--text2);stroke-width:1.5;stroke-dasharray:6 4'},svg);
+  el('text',{x:x(hi)-4,y:y(hi)+14,'text-anchor':'end'},svg,'cotação = realizado');
+  const tp=tipFor(box);
+  pts.forEach(p=>{
+    const c=el('circle',{cx:x(p.x),cy:y(p.y),r:5,style:'fill:var(--s2);stroke:var(--card);stroke-width:2;cursor:pointer'},svg);
+    if(p.lab){el('text',{x:x(p.x)+8,y:y(p.y)+4,class:'t1'},svg,p.lab);}
+    const hit=el('circle',{cx:x(p.x),cy:y(p.y),r:13,fill:'transparent'},svg);
+    const show=()=>tp.show(`<b>${p.t}</b><div class="r"><span>Cotação dez. (Y+1)</span><em>${nf(p.x)}</em></div><div class="r"><span>OMIE realizado</span><em>${nf(p.y)}</em></div><div class="r"><span>Erro</span><em>${sg(p.x-p.y)} (${sg((p.x/p.y-1)*100,0)}%)</em></div>`,x(p.x)*(box.clientWidth/W),y(p.y)*(box.clientWidth/W),box.clientWidth);
+    hit.addEventListener('mouseenter',show);hit.addEventListener('mouseleave',()=>tp.hide());hit.addEventListener('touchstart',show,{passive:true});
+  });
+}
+
+/* ------- diverging bars ------- */
+function barChart(box,cats,vals,cfg){
+  box.innerHTML='';
+  const W=Math.max(300,box.clientWidth),H=W<520?250:290,m={l:46,r:12,t:16,b:28};
+  const svg=el('svg',{viewBox:`0 0 ${W} ${H}`,width:W,height:H,role:'img','aria-label':cfg.aria},box);
+  const y=v=>H-m.b-(v-cfg.ymin)/(cfg.ymax-cfg.ymin)*(H-m.t-m.b);
+  niceTicks(cfg.ymin,cfg.ymax,5).forEach(v=>{el('line',{x1:m.l,x2:W-m.r,y1:y(v),y2:y(v),style:'stroke:var(--grid);stroke-width:1'},svg);el('text',{x:m.l-6,y:y(v)+4,'text-anchor':'end'},svg,nf(v,0)+'%');});
+  const band=(W-m.l-m.r)/cats.length,bw=Math.min(24,band*0.62);
+  const tp=tipFor(box);
+  vals.forEach((v,i)=>{
+    const cx=m.l+band*(i+.5),y0=y(0),y1=y(v),up=v>=0,top=Math.min(y0,y1),hgt=Math.max(1,Math.abs(y1-y0)),r=Math.min(4,hgt);
+    const x0=cx-bw/2,x1=cx+bw/2;
+    const d=up?`M${x0} ${y0}V${top+r}Q${x0} ${top} ${x0+r} ${top}H${x1-r}Q${x1} ${top} ${x1} ${top+r}V${y0}Z`:`M${x0} ${y0}V${top+hgt-r}Q${x0} ${top+hgt} ${x0+r} ${top+hgt}H${x1-r}Q${x1} ${top+hgt} ${x1} ${top+hgt-r}V${y0}Z`;
+    el('path',{d,style:`fill:var(${up?'--red':'--blue'})`},svg);
+    el('text',{x:cx,y:up?top-4:top+hgt+12,'text-anchor':'middle',class:'t1'},svg,sg(v,0)+'%');
+    el('text',{x:cx,y:H-8,'text-anchor':'middle'},svg,band<30?String(cats[i]).slice(2):cats[i]);
+    const hit=el('rect',{x:cx-band/2,y:m.t,width:band,height:H-m.t-m.b,fill:'transparent'},svg);
+    const show=()=>tp.show(cfg.tip(i),cx*(box.clientWidth/W),m.t+30,box.clientWidth);
+    hit.addEventListener('mouseenter',show);hit.addEventListener('mouseleave',()=>tp.hide());hit.addEventListener('touchstart',show,{passive:true});
+  });
+  el('line',{x1:m.l,x2:W-m.r,y1:y(0),y2:y(0),style:'stroke:var(--text2);stroke-width:1'},svg);
+}
+
+/* ------- range chart ------- */
+function rangeChart(box,rows){
+  box.innerHTML='';
+  const W=Math.max(300,box.clientWidth),H=W<520?250:290,m={l:46,r:12,t:12,b:28};
+  const svg=el('svg',{viewBox:`0 0 ${W} ${H}`,width:W,height:H,role:'img','aria-label':'Amplitude do Y+1 durante o ano'},box);
+  const ymax=280,y=v=>H-m.b-v/ymax*(H-m.t-m.b);
+  niceTicks(0,ymax,5).forEach(v=>{el('line',{x1:m.l,x2:W-m.r,y1:y(v),y2:y(v),style:'stroke:var(--grid);stroke-width:1'},svg);el('text',{x:m.l-6,y:y(v)+4,'text-anchor':'end'},svg,nf(v,0));});
+  const band=(W-m.l-m.r)/rows.length,bw=Math.min(12,band*.5);const tp=tipFor(box);
+  rows.forEach((r,i)=>{
+    const cx=m.l+band*(i+.5);
+    el('rect',{x:cx-bw/2,y:y(r.max),width:bw,height:Math.max(3,y(r.min)-y(r.max)),rx:4,style:'fill:var(--s2);opacity:.4'},svg);
+    el('circle',{cx,cy:y(r.dec),r:4.5,style:'fill:var(--s2);stroke:var(--card);stroke-width:2'},svg);
+    el('rect',{x:cx-4.5,y:y(r.real)-4.5,width:9,height:9,rx:2,style:'fill:var(--s1);stroke:var(--card);stroke-width:2'},svg);
+    el('text',{x:cx,y:H-8,'text-anchor':'middle'},svg,band<30?String(r.T).slice(2):r.T);
+    const hit=el('rect',{x:cx-band/2,y:m.t,width:band,height:H-m.t-m.b,fill:'transparent'},svg);
+    const show=()=>tp.show(`<b>Contrato ${r.T}</b><div class="r"><span>Y+1 máx. em ${r.T-1}</span><em>${nf(r.max)}</em></div><div class="r"><span>Y+1 mín. em ${r.T-1}</span><em>${nf(r.min)}</em></div><div class="r"><span>Y+1 em dezembro</span><em>${nf(r.dec)}</em></div><div class="r"><span>OMIE realizado ${r.T}</span><em>${nf(r.real)}</em></div>`,cx*(box.clientWidth/W),m.t+30,box.clientWidth);
+    hit.addEventListener('mouseenter',show);hit.addEventListener('mouseleave',()=>tp.hide());hit.addEventListener('touchstart',show,{passive:true});
+  });
+}
+
+/* ------- tables ------- */
+function table(t,head,rows,opts){
+  t.innerHTML='';const th=h('thead',null,t);const tr=h('tr',null,th);head.forEach(x=>h('th',null,tr,x));
+  const tb=h('tbody',null,t);rows.forEach(r=>{const tr=h('tr',null,tb);r.forEach((c,i)=>{const td=h('td',null,tr,c.v!=null?c.v:c);if(c.best)td.className='best';});});
+}
+
+/* ------- content ------- */
+const Y=D.yearly, H=D.horizon, S=D.sig, K=D.kpi;
+const dec1=Y.filter(r=>r.T>=2011&&r.T<=2025);
+// verdict & KPIs
+const c2=H.dec_all.Y2.corr,c3=H.dec_all.Y3.corr;
+document.getElementById('verdictList').innerHTML=
+`<li><b>Parcialmente, e só para o Y+1 de dezembro.</b> Acompanha o OMIE do ano seguinte (correlação ${nf(K.corr15,2)} em ${S.n} anos, p≈${nf(S.p_corr,2)} num teste de permutação), mas o que acrescenta ao simples "preço do ano anterior" não é estatisticamente significativo (p≈${nf(S.p_incr,2)}) e acerta a direção em ${S.hit} de ${S.n} anos.</li>
+ <li><b>Y+2 e Y+3: sem fundamento.</b> A correlação das cotações de dezembro com o realizado é ${nf(c2,2)} e ${nf(c3,2)} (10 anos), e nesses 10 anos o erro médio não é melhor que o de usar o spot do ano anterior.</li>
+ <li><b>Um ajuste sistemático (desconto ou prémio fixo) não é suportado.</b> O erro do Y+1 vai de ${sg(Math.min(...Object.values(D.pcterr)),0)}% a ${sg(Math.max(...Object.values(D.pcterr)),0)}% conforme o regime; um valor fixo corrigiria o viés médio mas pioraria anos como 2021.</li>`;
+const kp=[
+ ['Correlação Y+1 dez. vs OMIE realizado',nf(K.corr15,2),`${S.n} anos (2011-2025) · p≈${nf(S.p_corr,2)}`],
+ ['Erro médio do Y+1 de dezembro',nf(K.mae15)+' €/MWh',`${nf(K.mae15_ex)} sem 2021-23`],
+ ['Erro médio do spot do ano anterior',nf(K.naive15)+' €/MWh','mesma amostra, sem ajuste'],
+ ['Acerto de direção do Y+1',`${S.hit} de ${S.n}`,'acima/abaixo do OMIE do ano anterior'],
+ ['Correlação Y+2 / Y+3 (dezembro)',`${nf(c2,2)} / ${nf(c3,2)}`,'10 anos (2016-2025)'],
+ ['Anos com erro do Y+1 dentro de ±20%',`${S.within20} de ${S.n}`,`extremos: ${sg(Math.min(...Object.values(D.pcterr)),0)}% e ${sg(Math.max(...Object.values(D.pcterr)),0)}%`]];
+document.getElementById('kpis').innerHTML=kp.map(k=>`<div class="kpi"><div class="l">${k[0]}</div><div class="v">${k[1]}</div><div class="n">${k[2]}</div></div>`).join('');
+
+// series chart
+const MN=D.monthly;
+function drawSeries(){
+  const pk=MN.reduce((a,b)=>(b.y1!=null&&b.y1>(a.y1||0))?b:a,{});const pi=MN.indexOf(pk);
+  lineChart(document.getElementById('c-series'),{cats:MN.map(r=>r.m),h:330,ymin:0,ymax:280,xTick:(c)=>c.endsWith('-01')&&(+c.slice(0,4))%2===0,xFmt:c=>c.slice(0,4),tipHead:c=>{const [a,b]=c.split('-');return ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'][+b-1]+'/'+a;},aria:'Spot OMIE e futuros Y+1, Y+2 e Y+3 de 2010 a 2026',
+   series:[{key:'spot',name:'OMIE spot (média mensal)',color:'--s1',w:1.6,vals:MN.map(r=>r.spot)},{key:'y1',name:'OMIP Y+1',color:'--s2',vals:MN.map(r=>r.y1)},{key:'y2',name:'OMIP Y+2',color:'--s3',vals:MN.map(r=>r.y2)},{key:'y3',name:'OMIP Y+3',color:'--s4',vals:MN.map(r=>r.y3)}],
+   annot:[{i:pi,v:pk.y1,text:'Pico do Y+1: '+nf(pk.y1)+' (ago/2022)'}]});
+}
+// target chart
+let tmode='dec';
+function drawTarget(){
+  const rows=Y.filter(r=>r.T<=2029);const f=(k)=>rows.map(r=>r[(tmode==='dec'?'d':'a')+k]);
+  lineChart(document.getElementById('c-target'),{cats:rows.map(r=>r.T),h:300,ymin:0,ymax:220,markers:true,xEvery:2,xTick:(c,i)=>c%2===1,aria:'OMIE realizado e cotações por ano de entrega',tipHead:c=>'Contrato '+c,
+   series:[{key:'real',name:'OMIE realizado',color:'--s1',w:2.5,vals:rows.map(r=>r.real)},{key:'y1',name:'Y+1',color:'--s2',vals:f(1)},{key:'y2',name:'Y+2',color:'--s3',vals:f(2)},{key:'y3',name:'Y+3',color:'--s4',vals:f(3)}]});
+}
+document.querySelectorAll('#seg-mode button').forEach(b=>b.onclick=()=>{tmode=b.dataset.m;document.querySelectorAll('#seg-mode button').forEach(x=>x.classList.toggle('on',x===b));drawTarget();});
+function drawScatter(){
+  const lab={2021:'2021',2022:'2022',2023:'2023',2024:'2024'};
+  scatter(document.getElementById('c-scatter'),dec1.map(r=>({x:r.d1,y:r.real,t:'Contrato '+r.T,lab:lab[r.T]})),{xmin:30,xmax:220,ymin:20,ymax:180,xl:'Y+1 cotado em dezembro (€/MWh)',yl:'OMIE realizado (€/MWh)'});
+}
+function drawErr(){
+  const cats=dec1.map(r=>r.T),vals=cats.map(t=>D.pcterr[t]);
+  barChart(document.getElementById('c-err'),cats,vals,{ymin:-60,ymax:140,aria:'Erro percentual do Y+1 de dezembro',tip:i=>{const r=dec1[i];return `<b>Contrato ${r.T}</b><div class="r"><span>Y+1 dez.</span><em>${nf(r.d1)}</em></div><div class="r"><span>OMIE realizado</span><em>${nf(r.real)}</em></div><div class="r"><span>Erro</span><em>${sg(r.d1-r.real)} €/MWh</em></div>`;}});
+}
+function drawRange(){rangeChart(document.getElementById('c-range'),D.rng);}
+function drawAll(){drawSeries();drawTarget();drawScatter();drawErr();drawRange();}
+
+// horizon table
+let hA='dec',hB='all';
+function drawHorizon(){
+  const B=H[`${hA}_${hB}`];const cols=['Y1','Y2','Y3','naive'];
+  const defs=[['Erro absoluto médio (€/MWh)','mae',v=>nf(v),'min'],['Erro quadrático médio (€/MWh)','rmse',v=>nf(v),'min'],['Viés médio, cotado − realizado (€/MWh)','bias',v=>sg(v),'abs'],['Correlação com o realizado','corr',v=>nf(v,2),'max']];
+  const rows=defs.map(([lab,k,fm,mode])=>{const vals=cols.slice(0,3).map(c=>B[c][k]);const score=vals.map(v=>mode==='min'?v:mode==='abs'?Math.abs(v):-v);const bi=score.indexOf(Math.min(...score));return [lab,...cols.map((c,i)=>({v:fm(B[c][k]),best:i===bi}))];});
+  table(document.getElementById('t-horizon'),['Métrica','Y+1','Y+2','Y+3','Referência: spot do ano anterior'],rows);
+}
+document.querySelectorAll('#seg-h1 button').forEach(b=>b.onclick=()=>{hA=b.dataset.m;document.querySelectorAll('#seg-h1 button').forEach(x=>x.classList.toggle('on',x===b));drawHorizon();});
+document.querySelectorAll('#seg-h2 button').forEach(b=>b.onclick=()=>{hB=b.dataset.m;document.querySelectorAll('#seg-h2 button').forEach(x=>x.classList.toggle('on',x===b));drawHorizon();});
+
+// estimators table
+let eM='all';
+function drawEst(){
+  const E=D.estim[eM];const names=Object.keys(E);
+  const best=k=>names.reduce((a,n)=>E[n][k]<E[a][k]?n:a,names[0]);
+  const bm=best('mae'),br=best('rmse'),bb=names.reduce((a,n)=>Math.abs(E[n].bias)<Math.abs(E[a].bias)?n:a,names[0]),bc=names.reduce((a,n)=>E[n].corr>E[a].corr?n:a,names[0]);
+  table(document.getElementById('t-est'),['Estimativa do OMIE do ano seguinte','Erro absoluto médio','Erro quadrático médio','Viés','Correlação'],names.map(n=>[n,{v:nf(E[n].mae),best:n===bm},{v:nf(E[n].rmse),best:n===br},{v:sg(E[n].bias),best:n===bb},{v:nf(E[n].corr,2),best:n===bc}]));
+}
+document.querySelectorAll('#seg-e button').forEach(b=>b.onclick=()=>{eM=b.dataset.m;document.querySelectorAll('#seg-e button').forEach(x=>x.classList.toggle('on',x===b));drawEst();});
+
+// regimes
+table(document.getElementById('t-reg'),['Regime','Meses','Desv.-padrão Δ Y+1 (€/MWh)','Desv.-padrão Δ Y+2','Desv.-padrão Δ Y+3','Beta Y+2 sobre Y+1','Beta Y+3 sobre Y+1'],D.reg.map(r=>[r.lab,r.n,nf(r.sd1),nf(r.sd2),nf(r.sd3),nf(r.b21,2),nf(r.b31,2)]));
+
+// conclusions
+const cur=D.cur;
+document.getElementById('conc-data').innerHTML=
+`<li>O <b>Y+1 de dezembro</b> tem conteúdo informativo sobre o nível do OMIE do ano seguinte (correlação ${nf(K.corr15,2)}; erro médio ${nf(K.mae15)} €/MWh, ${nf(K.mae15_ex)} em anos sem choque).</li>
+ <li>Mas <b>não bate de forma clara o spot do ano anterior</b> (${nf(K.naive15)} €/MWh de erro médio) e a mistura 50/50 dos dois dá o menor erro (${nf(D.estim.all['50% Y+1 dez + 50% spot ano anterior'].mae)}), um ganho pequeno.</li>
+ <li>O erro é <b>de regime</b>: o Y+1 subestimou 2021 (${sg(D.pcterr[2021],0)}%) e sobrestimou 2023 (${sg(D.pcterr[2023],0)}%). O viés médio (${sg(D.estim.all['Y+1 de dezembro'].bias)} €/MWh) esconde estes extremos.</li>
+ <li>Suavizar a cotação <b>não ajuda</b>: a média de Out-Dez (${nf(D.estim.all['Y+1 média Out-Dez'].mae)}) e a média dos 12 meses (${nf(D.estim.all['Y+1 média dos 12 meses'].mae)}) têm mais erro que a de dezembro (${nf(D.estim.all['Y+1 de dezembro'].mae)}).</li>
+ <li>O <b>Y+2 e o Y+3</b> não têm valor preditivo (correlação ${nf(c2,2)} e ${nf(c3,2)}) e reagem pouco ao Y+1 depois de 2021 (beta do Y+3 de ${nf(D.reg[2].b31,2)} em 2021-23).</li>`;
+document.getElementById('conc-impl').innerHTML=
+`<li><b>O futuro é um preço de mercado, não uma previsão.</b> A falta de poder preditivo não é, por si só, razão para o corrigir: um MtM a preço de mercado pode ser o critério certo mesmo que o preço erre. A decisão de ajustar é de política de valorização e deve ser validada com a contabilidade/auditoria.</li>
+ <li><b>Um desconto ou prémio fixo ao Y+1 não tem suporte nos dados.</b> Corrigiria o viés médio mas pioraria os anos em que o mercado ficou abaixo do realizado.</li>
+ <li><b>Mais defensável: tornar visível a incerteza em vez de a corrigir.</b> Reportar o MtM com sensibilidade/intervalo calibrado no erro histórico do Y+1 (erro mediano de ${nf(D.sig.medabs,0)}%, com extremos de ${sg(Math.min(...Object.values(D.pcterr)),0)}% a ${sg(Math.max(...Object.values(D.pcterr)),0)}%).</li>
+ <li><b>Para tenores além do Y+1</b>, onde está a maior parte do valor de um PPA plurianual, tratar o Y+2/Y+3 como âncora de longo prazo e usar cenários, em vez de ler a cotação como estimativa pontual.</li>
+ <li><b>Situação atual (15/12/2026):</b> Y+1 2027 a ${nf(cur.y1_2027)}, Y+2 2028 a ${nf(cur.y2_2028)} e Y+3 2029 a ${nf(cur.y3_2029)} €/MWh, com o spot de 2026 a ${nf(cur.real2026)} (YTD) e a subir. É um regime de choque semelhante a 2021-22, em que o erro do Y+1 foi grande nos dois sentidos.</li>`;
+document.getElementById('conc-lim').innerHTML=
+`<li>Só <b>15 anos</b> de entrega (Y+1) e 10 a 11 (Y+2/Y+3); 2021-24 dominam o erro. Resultados indicativos.</li>
+ <li>Cotações <b>mensais pontuais</b> (último dia útil; dezembro ~15/12), não médias diárias.</li>
+ <li>É um contrato <b>base load</b> contra o spot médio. Um PPA pay-as-produced tem perfil (preço capturado) e desconto de captura que esta análise não mede.</li>
+ <li>O Y+3 só existe desde set/2012 e foi pouco líquido no início; 2026 conta só até 15/12.</li>
+ <li>As alternativas testadas (misturas) são dentro da amostra, sem validação fora dela.</li>`;
+
+// yearly table
+table(document.getElementById('t-year'),['Ano T','OMIE realizado','Y+1 dez.','Y+2 dez.','Y+3 dez.','Média Y+1','Média Y+2','Média Y+3','Erro Y+1 dez.'],Y.map(r=>{
+  const m=(k)=>r['a'+k]==null?'–':nf(r['a'+k])+(r['n'+k]<12?` (${r['n'+k]}m)`:'');
+  return [r.T+(r.T===2026?'*':''),r.real==null?'–':nf(r.real),nf(r.d1),nf(r.d2),nf(r.d3),m(1),m(2),m(3),r.real==null||r.d1==null?'–':sg(r.d1-r.real)];}));
+
+// theme
+const tb=document.getElementById('themeBtn');let mode='auto';
+tb.onclick=()=>{mode=mode==='auto'?'light':mode==='light'?'dark':'auto';if(mode==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme',mode);tb.textContent='Tema: '+(mode==='auto'?'auto':mode==='light'?'claro':'escuro');};
+
+function init(){drawAll();drawHorizon();drawEst();}
+init();
+let rt,lw=document.querySelector('.wrap').clientWidth;new ResizeObserver(()=>{const w=document.querySelector('.wrap').clientWidth;if(w===lw)return;lw=w;clearTimeout(rt);rt=setTimeout(drawAll,120);}).observe(document.querySelector('.wrap'));
+</script>
+</body>
+</html>
